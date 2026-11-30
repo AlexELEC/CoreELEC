@@ -1,0 +1,125 @@
+From 0000000000000000000000000000000000000002 Mon Sep 17 00:00:00 2001
+From: AlexELEC <patch@alexelec.invalid>
+Date: Mon, 30 Nov 2026 16:00:00 +0200
+Subject: [PATCH] kodi: distinguish explicit demux abort from transient
+ AVERROR_EXIT
+
+CDVDDemuxFFmpeg::Abort() is used both for playback termination
+and for internal realtime stream recovery. FFmpeg reports an
+interrupted av_read_frame() as AVERROR_EXIT in both cases.
+
+Do not treat an internal interruption or read timeout as EOF.
+An explicit abort from STOP or channel switch remains terminal.
+
+Keep the distinction at the demuxer API level so it does not
+depend on whether a particular CDVDInputStream subclass sets
+the base m_aborted flag in its Abort() implementation.
+
+Preserve the existing realtime MPEG-TS topology interrupt path.
+
+---
+ xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h       | 7 +++++++
+ xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h | 3 +++
+ xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp | 16 +++++++++++++++-
+ xbmc/cores/VideoPlayer/VideoPlayer.cpp              | 2 +-
+ 4 files changed, 26 insertions(+), 2 deletions(-)
+
+diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
+@@ -253,6 +253,13 @@
+   virtual void Abort() {}
+ 
+   /*
++   * Abort an active read, distinguishing a playback stop/channel switch from
++   * an internal demuxer reset. Demuxers without separate handling retain the
++   * original Abort() behavior.
++   */
++  virtual void Abort(bool) { Abort(); }
++
++  /*
+    * Flush the demuxer, if any data is kept in buffers, this should be freed now
+    */
+   virtual void Flush() = 0;
+diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
+@@ -13,6 +13,7 @@
+ #include "DemuxStreamSSIF.h"
+ #include "threads/CriticalSection.h"
+ #include "threads/SystemClock.h"
++#include <atomic>
+ #include <chrono>
+ #include <map>
+ #include <memory>
+@@ -93,6 +94,7 @@
+   bool Reset() override ;
+   void Flush() override;
+   void Abort() override;
++  void Abort(bool explicitAbort) override;
+   void SetSpeed(int iSpeed) override;
+   std::string GetFileName() override;
+ 
+@@ -179,6 +181,7 @@
+   int m_seekStream;
+ 
+   XbmcThreads::EndTime<> m_timeout;
++  std::atomic_bool m_explicitAbort{false};
+ 
+   // Due to limitations of ffmpeg, we only can detect a program change
+   // with a packet. This struct saves the packet for the next read and
+diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
+@@ -236,7 +236,7 @@
+ 
+ bool CDVDDemuxFFmpeg::Aborted()
+ {
+-  if (m_timeout.IsTimePast())
++  if (m_explicitAbort.load(std::memory_order_acquire) || m_timeout.IsTimePast())
+     return true;
+ 
+   return m_pInput && m_pInput->Aborted();
+@@ -889,6 +889,14 @@
+ 
+ void CDVDDemuxFFmpeg::Abort()
+ {
++  Abort(true);
++}
++
++void CDVDDemuxFFmpeg::Abort(bool explicitAbort)
++{
++  if (explicitAbort)
++    m_explicitAbort.store(true, std::memory_order_release);
++
+   m_timeout.SetExpired();
+ }
+ 
+@@ -1317,6 +1325,13 @@
+         // The candidate topology no longer meets the normal stream-change rule.
+         // Retry on the next ReadInternal call without flushing the transport.
+         bReturnEmpty = true;
++      }
++      else if (m_pkt.result == AVERROR_EXIT && !Aborted())
++      {
++        // A read timeout or internal demux reset is transient. An explicit
++        // STOP/channel switch is marked by Abort() and remains terminal.
++        bReturnEmpty = true;
++        timedOut = true;
+       }
+       else if (m_pkt.result == AVERROR(EINTR) || m_pkt.result == AVERROR(EAGAIN))
+       {
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -1469,7 +1469,7 @@
+ 
+   if (resetDemuxer)
+   {
+-    m_pDemuxer->Abort();
++    m_pDemuxer->Abort(false);
+     m_pDemuxer->Reset();
+     m_pDemuxer->Flush();
+   }
+-- 
+2.43.0

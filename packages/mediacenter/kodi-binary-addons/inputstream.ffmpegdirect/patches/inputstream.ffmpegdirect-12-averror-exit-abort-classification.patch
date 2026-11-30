@@ -1,0 +1,84 @@
+From 0000000000000000000000000000000000000001 Mon Sep 17 00:00:00 2001
+From: AlexELEC <patch@alexelec.invalid>
+Date: Mon, 30 Nov 2026 16:00:00 +0200
+Subject: [PATCH] inputstream.ffmpegdirect: distinguish explicit abort from
+ transient AVERROR_EXIT
+
+FFmpeg reports AVIOInterruptCB interruptions as AVERROR_EXIT.
+The add-on currently sends this result to the generic error path,
+which flushes the demuxer and returns nullptr. Kodi then treats
+the null packet as end-of-stream.
+
+Distinguish an explicit InputStream Abort from a timeout or an
+internal DemuxAbort. Only the explicit abort is terminal.
+Preserve the existing MPEG-TS topology interrupt handling.
+
+---
+ src/stream/FFmpegStream.cpp | 11 +++++++++--
+ src/stream/FFmpegStream.h   |  2 ++
+ 2 files changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/src/stream/FFmpegStream.cpp b/src/stream/FFmpegStream.cpp
+--- a/src/stream/FFmpegStream.cpp
++++ b/src/stream/FFmpegStream.cpp
+@@ -182,6 +182,9 @@
+ {
+   Log(LOGLEVEL_DEBUG, "inputstream.ffmpegdirect: OpenStream()");
+ 
++  // A new input stream starts a new abort lifecycle.
++  m_explicitAbort.store(false, std::memory_order_release);
++
+   m_streamUrl = streamUrl;
+   m_mimeType = mimeType;
+   m_isRealTimeStream = isRealTimeStream;
+@@ -280,6 +283,7 @@
+ 
+ void FFmpegStream::Abort()
+ {
++  m_explicitAbort.store(true, std::memory_order_release);
+   m_timeout.SetExpired();
+   if (m_curlInput)
+     m_curlInput->Abort();
+@@ -376,6 +380,12 @@
+       av_packet_unref(&m_pkt.pkt);
+       bReturnEmpty = true;
+     }
++    else if (m_pkt.result == AVERROR_EXIT &&
++             !m_explicitAbort.load(std::memory_order_acquire))
++    {
++      // A read timeout or internal DemuxAbort is transient, not end-of-stream.
++      bReturnEmpty = true;
++    }
+     else if (m_pkt.result == AVERROR(EINTR) || m_pkt.result == AVERROR(EAGAIN))
+     {
+       // timeout, probably no real error, return empty packet
+@@ -713,7 +723,7 @@
+ 
+ bool FFmpegStream::Aborted()
+ {
+-  if (m_timeout.IsTimePast())
++  if (m_explicitAbort.load(std::memory_order_acquire) || m_timeout.IsTimePast())
+     return true;
+ 
+   return false;
+diff --git a/src/stream/FFmpegStream.h b/src/stream/FFmpegStream.h
+--- a/src/stream/FFmpegStream.h
++++ b/src/stream/FFmpegStream.h
+@@ -13,6 +13,7 @@
+ #include "DemuxStream.h"
+ #include "CurlInput.h"
+ 
++#include <atomic>
+ #include <chrono>
+ #include <iostream>
+ #include <map>
+@@ -116,6 +117,7 @@
+   int64_t m_demuxerId;
+   mutable std::recursive_mutex m_mutex;
+   double m_currentPts; // used for stream length estimation
++  std::atomic<bool> m_explicitAbort{false};
+   bool m_demuxResetOpenSuccess = false;
+   std::string m_streamUrl;
+   int m_lastPacketResult;
+-- 
+2.43.0
