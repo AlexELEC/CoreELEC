@@ -1,8 +1,14 @@
+From e39ecd5ddc2b0bd37885b4fac7bc04c19c6a64da Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:08 +0000
+Subject: [PATCH 22/40] kodi-052-realtime-for-pvr-only
+
+
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index 7042f98..8f591f9 100644
+index 9d0b3d6..4720a2b 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1301,6 +1301,26 @@ bool CVideoPlayer::OpenDefaultStreams(bool reset, bool keepCurrentOnFailure, boo
+@@ -1304,6 +1304,26 @@ bool CVideoPlayer::OpenDefaultStreams(bool reset, bool keepCurrentOnFailure, boo
  
  static int bad_packet_count = 0;
  
@@ -29,7 +35,7 @@ index 7042f98..8f591f9 100644
  bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
  {
    const bool realtime = m_pInputStream && m_pInputStream->IsRealtime();
-@@ -1669,7 +1689,7 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
+@@ -1672,7 +1692,7 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
        m_pDemuxer->GetPrograms(m_programs);
        UpdateContent();
  
@@ -38,7 +44,7 @@ index 7042f98..8f591f9 100644
        const bool realtimePlaybackStarted = realtime && m_State.streamsReady;
        const bool incomingHevcVideo = std::ranges::any_of(
            m_SelectionStreams.Get(StreamType::VIDEO),
-@@ -1775,7 +1795,7 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
+@@ -1778,7 +1798,7 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
        stream = m_pDemuxer->GetStream(packet->demuxerId, packet->iStreamId);
        if (!stream)
        {
@@ -47,7 +53,7 @@ index 7042f98..8f591f9 100644
          {
            ++bad_packet_count;
            const auto now = std::chrono::steady_clock::now();
-@@ -2149,11 +2169,11 @@ void CVideoPlayer::Prepare()
+@@ -2153,11 +2173,11 @@ void CVideoPlayer::Prepare()
  
    SetCaching(CACHESTATE_FLUSH);
  
@@ -62,7 +68,7 @@ index 7042f98..8f591f9 100644
      HandleStreamReset(false);
    }
  }
-@@ -2251,7 +2271,7 @@ void CVideoPlayer::Process()
+@@ -2255,7 +2275,7 @@ void CVideoPlayer::Process()
        int audioLevel = 90;
        int videoLevel = 90;
        bool fillBuffer = false;
@@ -71,7 +77,7 @@ index 7042f98..8f591f9 100644
        const auto now = std::chrono::steady_clock::now();
        if (m_pendingOpenFile &&
            m_realtimeStreamTransitionReadUntil != std::chrono::steady_clock::time_point{})
-@@ -2317,7 +2337,7 @@ void CVideoPlayer::Process()
+@@ -2321,7 +2341,7 @@ void CVideoPlayer::Process()
        }
        else if (realtime)
        {
@@ -80,7 +86,7 @@ index 7042f98..8f591f9 100644
          // The old "audio < 85 && video < 85" condition can stop demux reads when
          // audio is full but video is almost empty. That starves one queue, delays
          // TVLINK reset/new-stream packets behind Kodi's buffered data, and can make
-@@ -2339,7 +2359,7 @@ void CVideoPlayer::Process()
+@@ -2343,7 +2363,7 @@ void CVideoPlayer::Process()
                                  !m_CurrentAudio.replaying;
      const bool videoQueueFull = !m_VideoPlayerVideo->AcceptsData() && m_CurrentVideo.id >= 0 &&
                                  !m_CurrentVideo.replaying;
@@ -89,7 +95,7 @@ index 7042f98..8f591f9 100644
      const auto now = std::chrono::steady_clock::now();
      if (m_pendingOpenFile &&
          m_realtimeStreamTransitionReadUntil != std::chrono::steady_clock::time_point{})
-@@ -2390,7 +2410,7 @@ void CVideoPlayer::Process()
+@@ -2394,7 +2414,7 @@ void CVideoPlayer::Process()
                                    !m_CurrentAudio.replaying;
        const bool videoQueueFull = !m_VideoPlayerVideo->AcceptsData() && m_CurrentVideo.id >= 0 &&
                                    !m_CurrentVideo.replaying;
@@ -98,7 +104,7 @@ index 7042f98..8f591f9 100644
        const auto now = std::chrono::steady_clock::now();
        const bool realtimeBuffering = realtime && m_caching == CACHESTATE_FULL && m_State.streamsReady;
        const bool realtimeTransitionRead =
-@@ -2412,8 +2432,8 @@ void CVideoPlayer::Process()
+@@ -2416,8 +2436,8 @@ void CVideoPlayer::Process()
      };
  
      // If the main demuxer must wait for full A/V queues, keep feeding the external
@@ -109,7 +115,7 @@ index 7042f98..8f591f9 100644
      constexpr auto realtimeQueuesFullSoftRecoveryTime = 8s;
      constexpr auto realtimeQueuesFullHardResetTime = 15s;
      constexpr auto realtimeQueuesFullStableResetTime = 30s;
-@@ -2704,7 +2724,7 @@ void CVideoPlayer::Process()
+@@ -2718,7 +2738,7 @@ void CVideoPlayer::Process()
          continue;
        }
  
@@ -118,7 +124,7 @@ index 7042f98..8f591f9 100644
            !m_pInputStream->IsEOF())
        {
          constexpr auto pendingResetDemuxerRetryTime = 5s;
-@@ -2730,7 +2750,7 @@ void CVideoPlayer::Process()
+@@ -2744,7 +2764,7 @@ void CVideoPlayer::Process()
          continue;
        }
  
@@ -127,7 +133,7 @@ index 7042f98..8f591f9 100644
        // upstream IPTV source is stalled or being replaced. Treat this as a buffering
        // condition, not as EOF/retry: do not drain/clear the already-open stream players
        // and do not leave Process(), otherwise Kodi can close the client HTTP socket and
-@@ -2739,7 +2759,7 @@ void CVideoPlayer::Process()
+@@ -2753,7 +2773,7 @@ void CVideoPlayer::Process()
        // because retry loops can otherwise bypass HandlePlaySpeed() long enough for the
        // TVLINK socket to fail after audio/video have already stalled.
        constexpr auto realtimeNoStreamsGraceTime = 10s;
@@ -136,7 +142,7 @@ index 7042f98..8f591f9 100644
                                             m_State.streamsReady;
        const bool noActiveStreams = (m_CurrentAudio.id < 0 && m_CurrentVideo.id < 0);
  
-@@ -2965,7 +2985,7 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -2979,7 +2999,7 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
    CheckStreamChanges(m_CurrentAudio, pStream);
  
    const bool realtimeHevcGate =
@@ -145,7 +151,7 @@ index 7042f98..8f591f9 100644
        m_realtimeExpectVideoStream && m_CurrentVideo.hint.codec == AV_CODEC_ID_HEVC &&
        (m_realtimeHevcPostResetGate || m_realtimeHevcPostResetAudioCorrectionValid);
  
-@@ -3064,7 +3084,7 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3078,7 +3098,7 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
      checkcont = CheckContinuity(m_CurrentVideo, pPacket);
      UpdateTimestamps(m_CurrentVideo, pPacket);
  
@@ -154,7 +160,7 @@ index 7042f98..8f591f9 100644
          m_realtimeExpectVideoStream && m_realtimeHevcPostResetGate &&
          m_CurrentVideo.hint.codec == AV_CODEC_ID_HEVC &&
          !m_realtimeHevcPostResetVideoSeen)
-@@ -3300,7 +3320,8 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3314,7 +3334,8 @@ void CVideoPlayer::HandlePlaySpeed()
  
  
    const bool realtime = m_pInputStream && m_pInputStream->IsRealtime();
@@ -164,16 +170,16 @@ index 7042f98..8f591f9 100644
    const bool noActiveStreams = (m_CurrentAudio.id < 0 && m_CurrentVideo.id < 0);
    if (!noActiveStreams)
      m_realtimeNoStreamsSince = {};
-@@ -3356,7 +3377,7 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3370,7 +3391,7 @@ void CVideoPlayer::HandlePlaySpeed()
                             (m_CurrentVideo.avsync == CCurrentStream::AV_SYNC_CONT ||
                              m_CurrentAudio.syncState == IDVDStreamPlayer::SYNC_INSYNC);
-     const bool deferNoPts =
--        !realtime &&
-+        !realtimePVR &&
-         ShouldDeferSync(video && audio && !syncAudio && !syncVideo,
-                         std::chrono::steady_clock::now());
- 
-@@ -3382,7 +3403,7 @@ void CVideoPlayer::HandlePlaySpeed()
+     const bool ready = video && audio && !syncAudio && !syncVideo;
+-    const bool deferNoPts = !realtime && ShouldDeferSync(ready, std::chrono::steady_clock::now());
++    const bool deferNoPts = !realtimePVR && ShouldDeferSync(ready, std::chrono::steady_clock::now());
+     // Preserve upstream's display-release lead gate for video startup.
+     const bool videoStart = ready && m_CurrentVideo.starttime != DVD_NOPTS_VALUE &&
+                             m_CurrentVideo.packets > 0 && m_playSpeed != DVD_PLAYSPEED_PAUSE;
+@@ -3404,7 +3425,7 @@ void CVideoPlayer::HandlePlaySpeed()
        // Preserve the realtime startup behavior: do not anchor the master clock to
        // zero while both stream start timestamps are still unknown. For non-realtime
        // playback, the upstream ShouldDeferSync() keeps its bounded 2s fallback.
@@ -182,8 +188,8 @@ index 7042f98..8f591f9 100644
        if (m_CurrentAudio.syncState == IDVDStreamPlayer::SYNC_WAITSYNC)
          CLog::Log(LOGDEBUG, "VideoPlayer::Sync - Audio - pts: {:.3f}, cache: {:.3f}, totalcache: {:.3f}, packets:{:d} level:{:d}",
                               m_CurrentAudio.starttime / DVD_TIME_BASE, m_CurrentAudio.cachetime / DVD_TIME_BASE, m_CurrentAudio.cachetotal / DVD_TIME_BASE, m_CurrentAudio.packets, m_VideoPlayerAudio->GetLevel());
-@@ -3426,7 +3447,7 @@ void CVideoPlayer::HandlePlaySpeed()
-         clock = m_CurrentVideo.starttime - m_CurrentVideo.cachetotal;
+@@ -3448,7 +3469,7 @@ void CVideoPlayer::HandlePlaySpeed()
+         clock = m_CurrentVideo.starttime - DVD_MSEC_TO_TIME(*releaseLead);
        }
  
 -      if (realtime && clock == DVD_NOPTS_VALUE)
@@ -191,7 +197,7 @@ index 7042f98..8f591f9 100644
        {
          CLog::Log(LOGDEBUG,
                    "VideoPlayer::Sync - waiting for valid start time. Audio start:{:.3f} Video start:{:.3f}",
-@@ -3451,7 +3472,7 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3475,7 +3496,7 @@ void CVideoPlayer::HandlePlaySpeed()
            std::make_shared<CDVDMsgDouble>(CDVDMsg::GENERAL_RESYNC, clock), 1);
  
        const bool realtimeTransitionStartup =
@@ -200,7 +206,7 @@ index 7042f98..8f591f9 100644
            m_realtimeStreamTransitionReadUntil != std::chrono::steady_clock::time_point{};
  
        if (realtimeTransitionStartup)
-@@ -3803,7 +3824,7 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3815,7 +3836,7 @@ void CVideoPlayer::HandlePlaySpeed()
        }
  
        const bool realtimeStartupAudioStallGrace =
@@ -209,7 +215,7 @@ index 7042f98..8f591f9 100644
            m_realtimeStartupAudioStallGraceUntil != std::chrono::steady_clock::time_point{} &&
            audioStalled &&
            !audioCritical &&
-@@ -3821,7 +3842,7 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3833,7 +3854,7 @@ void CVideoPlayer::HandlePlaySpeed()
        }
  
        const bool realtimePostTransitionVideoGrace =
@@ -218,7 +224,7 @@ index 7042f98..8f591f9 100644
            m_realtimePostTransitionVideoGraceUntil != std::chrono::steady_clock::time_point{} &&
            (now < m_realtimePostTransitionVideoGraceUntil ||
             m_realtimePostTransitionVideoDropSince != std::chrono::steady_clock::time_point{});
-@@ -6119,7 +6140,7 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
+@@ -6143,7 +6164,7 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
    else
    {
      const bool keepRealtimeHevcRetry =
@@ -227,7 +233,7 @@ index 7042f98..8f591f9 100644
          hint.codec == AV_CODEC_ID_HEVC && hint.extradata.GetSize() == 0;
  
      if (stream && !m_bStop && !keepRealtimeHevcRetry)
-@@ -6287,7 +6308,7 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
+@@ -6311,7 +6332,7 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
      player->SendMessage(std::make_shared<CDVDMsg>(CDVDMsg::GENERAL_RESET), 0);
  
    m_HasVideo = true;
@@ -236,3 +242,6 @@ index 7042f98..8f591f9 100644
      m_realtimeExpectVideoStream = (hint.codec == AV_CODEC_ID_HEVC);
  
    static_cast<IDVDStreamPlayerVideo*>(player)->SendMessage(
+-- 
+2.47.3
+

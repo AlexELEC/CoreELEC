@@ -1,8 +1,14 @@
+From 7711861d8b797d558a763eb3912c7c50bf38027f Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:07 +0000
+Subject: [PATCH 17/40] kodi-047-realtime-hevc-force-video-codec-reopen
+
+
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index f31eaa1..7e8fb36 100644
+index 42bad93..6e55750 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1317,6 +1317,22 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1320,6 +1320,22 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
    const bool wasPending = m_realtimeStreamResetPending;
    const bool wasRealtimePlaybackStarted = realtime && m_State.streamsReady;
    const bool expectedRealtimeVideo = realtime && m_realtimeExpectVideoStream;
@@ -25,7 +31,7 @@ index f31eaa1..7e8fb36 100644
    m_realtimeStreamResetLastTry = now;
    m_realtimeQueuesFullSleepSince = {};
    m_realtimeQueuesFullLastSoftRecovery = {};
-@@ -1457,6 +1473,15 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1460,6 +1476,15 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
                "VideoPlayer: realtime stream reset will restart A/V sync as fresh playback");
    }
  
@@ -41,7 +47,7 @@ index f31eaa1..7e8fb36 100644
    if (expectedRealtimeVideo && m_CurrentAudio.id >= 0)
    {
      // The new video stream must be opened before audio is committed. Until then,
-@@ -1499,6 +1524,7 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1502,6 +1527,7 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
    }
  
    m_realtimeStreamResetPending = false;
@@ -50,10 +56,10 @@ index f31eaa1..7e8fb36 100644
    m_realtimeStreamResetPendingSince = {};
    m_realtimeFailedStreamChangeLogged = false;
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
-index d24956d..62c14ee 100644
+index d72273b..5c74c52 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
-@@ -717,6 +717,7 @@ protected:
+@@ -721,6 +721,7 @@ protected:
    bool m_realtimePostTransitionVideoDropLogged{false};
    bool m_realtimeStartupBufferingAllowed{true};
    bool m_realtimeExpectVideoStream{false};
@@ -61,3 +67,6 @@ index d24956d..62c14ee 100644
    std::chrono::steady_clock::time_point m_realtimeStartupAudioStallGraceUntil{};
    bool m_realtimeStartupAudioStallGraceLogged{false};
  
+-- 
+2.47.3
+

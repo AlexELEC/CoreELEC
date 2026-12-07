@@ -1,7 +1,14 @@
-diff -Naurp kodi-19.0RC1-Matrix/system/settings/settings.xml kodi-19.0RC1-Matrix-patch/system/settings/settings.xml
---- kodi-19.0RC1-Matrix/system/settings/settings.xml	2021-01-15 14:42:30.000000000 +0200
-+++ kodi-19.0RC1-Matrix-patch/system/settings/settings.xml	2021-01-17 11:18:27.000000000 +0200
-@@ -79,7 +79,7 @@
+From 5ecb9a5f986ae33472161270ab581345f8327ce7 Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:04 +0000
+Subject: [PATCH 04/40] kodi-006-settings_xml
+
+
+diff --git a/system/settings/settings.xml b/system/settings/settings.xml
+index 62710ba..c480e8b 100644
+--- a/system/settings/settings.xml
++++ b/system/settings/settings.xml
+@@ -89,7 +89,7 @@
          </setting>
          <setting id="videoplayer.stretch43" type="integer" label="173" help="36171">
            <level>2</level>
@@ -10,7 +17,7 @@ diff -Naurp kodi-19.0RC1-Matrix/system/settings/settings.xml kodi-19.0RC1-Matrix
            <constraints>
              <options>
                <option label="630">0</option> <!-- ViewModeNormal -->
-@@ -177,7 +177,7 @@
+@@ -374,7 +374,7 @@
        <group id="5" label="14233">
          <setting id="videoplayer.teletextenabled" type="boolean" label="23050" help="36174">
            <level>3</level>
@@ -19,7 +26,7 @@ diff -Naurp kodi-19.0RC1-Matrix/system/settings/settings.xml kodi-19.0RC1-Matrix
            <control type="toggle" />
          </setting>
          <setting id="videoplayer.teletextscale" type="boolean" parent="videoplayer.teletextenabled" label="23055" help="36175">
-@@ -840,7 +840,7 @@
+@@ -1234,7 +1234,7 @@
          </setting>
          <setting id="filelists.allowfiledeletion" type="boolean" label="14071" help="36125">
            <level>2</level>
@@ -28,7 +35,7 @@ diff -Naurp kodi-19.0RC1-Matrix/system/settings/settings.xml kodi-19.0RC1-Matrix
            <dependencies>
              <dependency type="enable">
                <or>
-@@ -1552,7 +1552,7 @@
+@@ -1977,7 +1977,7 @@
        <group id="1" label="128">
          <setting id="epg.pastdaystodisplay" type="integer" label="19229" help="36219">
            <level>2</level>
@@ -37,7 +44,7 @@ diff -Naurp kodi-19.0RC1-Matrix/system/settings/settings.xml kodi-19.0RC1-Matrix
            <constraints>
              <minimum>0</minimum>
              <step>1</step>
-@@ -1564,7 +1564,7 @@
+@@ -1989,7 +1989,7 @@
          </setting>
          <setting id="epg.futuredaystodisplay" type="integer" label="19182" help="36220">
            <level>2</level>
@@ -46,7 +53,7 @@ diff -Naurp kodi-19.0RC1-Matrix/system/settings/settings.xml kodi-19.0RC1-Matrix
            <constraints>
              <minimum>1</minimum>
              <step>1</step>
-@@ -1597,7 +1597,7 @@
+@@ -2022,7 +2022,7 @@
        <group id="2" label="14303">
          <setting id="epg.epgupdate" type="integer" label="19071" help="36221">
            <level>2</level>
@@ -55,7 +62,7 @@ diff -Naurp kodi-19.0RC1-Matrix/system/settings/settings.xml kodi-19.0RC1-Matrix
            <constraints>
              <minimum>15</minimum>
              <step>15</step>
-@@ -3181,7 +3181,7 @@
+@@ -3999,7 +3999,7 @@
          </setting>
          <setting id="general.addonnotifications" type="boolean" label="36609" help="36612">
            <level>0</level>
@@ -64,7 +71,7 @@ diff -Naurp kodi-19.0RC1-Matrix/system/settings/settings.xml kodi-19.0RC1-Matrix
            <control type="toggle" />
            <dependencies>
              <dependency type="enable" setting="general.addonupdates">0</dependency>
-@@ -3197,12 +3197,12 @@
+@@ -4019,12 +4019,12 @@
          </setting>
          <setting id="addons.unknownsources" type="boolean" label="36615" help="36616">
            <level>0</level>
@@ -79,7 +86,7 @@ diff -Naurp kodi-19.0RC1-Matrix/system/settings/settings.xml kodi-19.0RC1-Matrix
            <constraints>
              <options>
                <option label="36437">0</option> <!-- OFFICIAL_ONLY -->
-@@ -3257,7 +3257,7 @@
+@@ -4079,7 +4079,7 @@
        <group id="2" label="14111">
          <setting id="eventlog.enabled" type="boolean" label="14112" help="36460">
            <level>1</level>
@@ -88,3 +95,6 @@ diff -Naurp kodi-19.0RC1-Matrix/system/settings/settings.xml kodi-19.0RC1-Matrix
            <control type="toggle" />
          </setting>
          <setting id="eventlog.enablednotifications" type="boolean" parent="eventlog.enabled" label="14113" help="36461">
+-- 
+2.47.3
+

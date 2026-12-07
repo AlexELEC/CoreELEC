@@ -1,5 +1,11 @@
+From bbae38f5600b93be0128aa126ebdd54cc3adee7f Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:08 +0000
+Subject: [PATCH 26/40] kodi-056-realtime-hevc-valid-audio-timestamps
+
+
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index 162b21e..d209aad 100644
+index a9cdf84..35b2ff1 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 @@ -69,6 +69,7 @@
@@ -10,7 +16,7 @@ index 162b21e..d209aad 100644
  #include <iterator>
  #include <limits>
  #include <memory>
-@@ -1321,6 +1322,21 @@ static bool IsRealtimePVRStream(const std::shared_ptr<CDVDInputStream>& inputStr
+@@ -1324,6 +1325,21 @@ static bool IsRealtimePVRStream(const std::shared_ptr<CDVDInputStream>& inputStr
           item.GetProperty(STREAM_PROPERTY_INPUTSTREAM).asString() == "inputstream.ffmpegdirect";
  }
  
@@ -32,7 +38,7 @@ index 162b21e..d209aad 100644
  bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
  {
    const bool realtime = m_pInputStream && m_pInputStream->IsRealtime();
-@@ -3124,6 +3140,15 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3138,6 +3154,15 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
  
    if (realtimeHevcGate)
    {
@@ -48,7 +54,7 @@ index 162b21e..d209aad 100644
      const double audioDts = pPacket->dts != DVD_NOPTS_VALUE ? pPacket->dts : pPacket->pts;
      const auto now = std::chrono::steady_clock::now();
      auto logDrop = [&](const char* reason)
-@@ -3133,16 +3158,17 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3147,16 +3172,17 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
        {
          CLog::Log(LOGWARNING,
                    "VideoPlayer: drop realtime HEVC audio packet after reset: {} | audio dts:{:.3f} pts:{:.3f} video dts:{:.3f}",
@@ -72,7 +78,7 @@ index 162b21e..d209aad 100644
      {
        logDrop("invalid audio timestamp");
        CDVDDemuxUtils::FreeDemuxPacket(pPacket);
-@@ -3158,6 +3184,17 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3172,6 +3198,17 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
  
      if (m_realtimeHevcPostResetGate && !m_realtimeHevcPostResetAudioReady)
      {
@@ -90,7 +96,7 @@ index 162b21e..d209aad 100644
        const double diff = audioDts - m_realtimeHevcPostResetVideoDts;
        if (std::abs(diff) > DVD_MSEC_TO_TIME(500))
        {
-@@ -3210,6 +3247,20 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3224,6 +3261,20 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
  void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
  {
    CheckStreamChanges(m_CurrentVideo, pStream);
@@ -111,7 +117,7 @@ index 162b21e..d209aad 100644
    bool checkcont = false;
  
    if( pPacket->iSize != 4) //don't check the EOF_SEQUENCE of stillframes
-@@ -3217,13 +3268,10 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3231,13 +3282,10 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
      checkcont = CheckContinuity(m_CurrentVideo, pPacket);
      UpdateTimestamps(m_CurrentVideo, pPacket);
  
@@ -128,3 +134,6 @@ index 162b21e..d209aad 100644
        {
          m_realtimeHevcPostResetVideoSeen = true;
          m_realtimeHevcPostResetVideoDts = videoDts;
+-- 
+2.47.3
+

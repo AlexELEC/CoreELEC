@@ -1,3 +1,9 @@
+From 3dcaeaebc751fa7a688585751fcd0c1dd4088cf6 Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:10 +0000
+Subject: [PATCH 34/40] kodi-064-add_locking_mechanism_to_getInfoLabel
+
+
 diff --git a/xbmc/interfaces/legacy/ModuleXbmc.cpp b/xbmc/interfaces/legacy/ModuleXbmc.cpp
 index 0ffb3b3..2be501e 100644
 --- a/xbmc/interfaces/legacy/ModuleXbmc.cpp
@@ -11,3 +17,6 @@ index 0ffb3b3..2be501e 100644
        CGUIInfoManager& infoMgr = CServiceBroker::GetGUI()->GetInfoManager();
        int ret = infoMgr.TranslateString(cLine);
        //doesn't seem to be a single InfoTag?
+-- 
+2.47.3
+

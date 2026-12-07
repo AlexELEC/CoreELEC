@@ -1,3 +1,9 @@
+From 21c4ee7929518e0195ed7be682918936029cbef9 Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:10 +0000
+Subject: [PATCH 35/40] kodi-065-ActiveAE-protect-settings-callback-lifetime
+
+
 diff --git a/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESettings.cpp b/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESettings.cpp
 index 7990fe4..0393fa9 100644
 --- a/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESettings.cpp
@@ -162,3 +168,6 @@ index cc3c822..32bad57 100644
 +  static std::mutex m_instanceMutex;
  };
  };
+-- 
+2.47.3
+

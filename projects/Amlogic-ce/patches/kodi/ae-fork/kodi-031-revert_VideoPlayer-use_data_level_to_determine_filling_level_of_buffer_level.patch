@@ -1,7 +1,15 @@
-diff -Naurp kodi/xbmc/cores/VideoPlayer/DVDMessageQueue.h kodi-patch/xbmc/cores/VideoPlayer/DVDMessageQueue.h
---- kodi/xbmc/cores/VideoPlayer/DVDMessageQueue.h	2026-06-20 19:46:12.000000000 +0000
-+++ kodi-patch/xbmc/cores/VideoPlayer/DVDMessageQueue.h	2026-06-21 10:49:42.000000000 +0000
-@@ -80,7 +80,7 @@ public:
+From 5a82c08eb4829bbece01794234ea6ddc1bb27ec0 Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:05 +0000
+Subject: [PATCH 10/40] 
+ kodi-031-revert_VideoPlayer-use_data_level_to_determine_filling_level_of_buffer_level
+
+
+diff --git a/xbmc/cores/VideoPlayer/DVDMessageQueue.h b/xbmc/cores/VideoPlayer/DVDMessageQueue.h
+index 59a5e31..5e98673 100644
+--- a/xbmc/cores/VideoPlayer/DVDMessageQueue.h
++++ b/xbmc/cores/VideoPlayer/DVDMessageQueue.h
+@@ -81,7 +81,7 @@ public:
    void WaitUntilEmpty();
  
    // non messagequeue related functions
@@ -10,4 +18,6 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/DVDMessageQueue.h kodi-patch/xbmc/cores/
  
    /*!
     * \brief Get the current queue level.
+-- 
+2.47.3
 

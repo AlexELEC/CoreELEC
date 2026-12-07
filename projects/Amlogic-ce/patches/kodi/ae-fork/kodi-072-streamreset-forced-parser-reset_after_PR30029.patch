@@ -1,3 +1,9 @@
+From 46ed68e26ffa9e150f465242548291d44258d413 Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:10 +0000
+Subject: [PATCH 37/40] kodi-072-streamreset-forced-parser-reset_after_PR30029
+
+
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
 index d9f44b6..5172ef7 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
@@ -81,3 +87,6 @@ index 7f11ce8..0b6c709 100644
    bool ParsePacket(DemuxPacket* pPacket);
    void DisposeStreams();
    void ClearDeferredStreamResetPackets();
+-- 
+2.47.3
+

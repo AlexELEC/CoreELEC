@@ -1,9 +1,16 @@
-diff -Naurp kodi-2c4eaebca3/xbmc/addons/kodi-dev-kit/include/kodi/c-api/filesystem.h kodi-2c4eaebca3-patch/xbmc/addons/kodi-dev-kit/include/kodi/c-api/filesystem.h
---- kodi-2c4eaebca3/xbmc/addons/kodi-dev-kit/include/kodi/c-api/filesystem.h	2022-08-29 09:51:59.000000000 +0300
-+++ kodi-2c4eaebca3-patch/xbmc/addons/kodi-dev-kit/include/kodi/c-api/filesystem.h	2022-08-29 09:57:58.000000000 +0300
-@@ -120,6 +120,9 @@ extern "C"
+From 019c98a2c18f0ac9001b88e239e27dd2df70709a Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:04 +0000
+Subject: [PATCH 06/40] kodi-020-add_options_for_curl
+
+
+diff --git a/xbmc/addons/kodi-dev-kit/include/kodi/c-api/filesystem.h b/xbmc/addons/kodi-dev-kit/include/kodi/c-api/filesystem.h
+index 24af163..6aa6b5e 100644
+--- a/xbmc/addons/kodi-dev-kit/include/kodi/c-api/filesystem.h
++++ b/xbmc/addons/kodi-dev-kit/include/kodi/c-api/filesystem.h
+@@ -129,6 +129,9 @@ extern "C"
      /// | <b>`active-remote`</b>              | Set the "active-remote" header
-     /// | <b>`auth`</b>                       | Set the authentication method. Possible values: any, anysafe, digest, ntlm
+     /// | <b>`auth`</b>                       | Set the authentication method. Possible values: any, anysafe, digest, ntlm, basic
      /// | <b>`connection-timeout`</b>         | Set the connection timeout in seconds
 +    /// | <b>`data-timeout`</b>               | Set the maximum time the transfer is allowed to complete in seconds
 +    /// | <b>`lowspeed-time`</b>              | It contains the time in number seconds that the transfer speed should be below the CURLOPT_LOW_SPEED_LIMIT (default 1 Byte/sec) for the library to consider it too slow and abort
@@ -11,10 +18,11 @@ diff -Naurp kodi-2c4eaebca3/xbmc/addons/kodi-dev-kit/include/kodi/c-api/filesyst
      /// | <b>`cookie`</b>                     | Set the "cookie" header
      /// | <b>`customrequest`</b>              | Set a custom HTTP request like DELETE
      /// | <b>`noshout`</b>                    | Set to true if kodi detects a stream as shoutcast by mistake.
-diff -Naurp kodi-2c4eaebca3/xbmc/filesystem/CurlFile.cpp kodi-2c4eaebca3-patch/xbmc/filesystem/CurlFile.cpp
---- kodi-2c4eaebca3/xbmc/filesystem/CurlFile.cpp	2022-08-29 09:55:36.450585283 +0300
-+++ kodi-2c4eaebca3-patch/xbmc/filesystem/CurlFile.cpp	2022-08-29 10:04:17.000000000 +0300
-@@ -425,8 +425,10 @@ CCurlFile::CCurlFile()
+diff --git a/xbmc/filesystem/CurlFile.cpp b/xbmc/filesystem/CurlFile.cpp
+index 79481ef..8b5d2c5 100644
+--- a/xbmc/filesystem/CurlFile.cpp
++++ b/xbmc/filesystem/CurlFile.cpp
+@@ -479,8 +479,10 @@ CCurlFile::CCurlFile()
    m_multisession  = true;
    m_seekable = true;
    m_connecttimeout = 0;
@@ -26,7 +34,7 @@ diff -Naurp kodi-2c4eaebca3/xbmc/filesystem/CurlFile.cpp kodi-2c4eaebca3-patch/x
    m_ftppasvip = false;
    m_bufferSize = 32768;
    m_postdataset = false;
-@@ -644,10 +646,13 @@ void CCurlFile::SetCommonOptions(CReadSt
+@@ -707,10 +709,13 @@ void CCurlFile::SetCommonOptions(CReadState* state, bool failOnError /* = true *
    // set our timeouts, we abort connection after m_timeout, and reads after no data for m_timeout seconds
    g_curlInterface.easy_setopt(h, CURLOPT_CONNECTTIMEOUT, m_connecttimeout);
  
@@ -42,7 +50,7 @@ diff -Naurp kodi-2c4eaebca3/xbmc/filesystem/CurlFile.cpp kodi-2c4eaebca3-patch/x
      m_lowspeedtime = CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_curllowspeedtime;
  
    // Set the lowspeed time very low as it seems Curl takes much longer to detect a lowspeed condition
-@@ -890,6 +895,12 @@ void CCurlFile::ParseAndCorrectUrl(CURL
+@@ -959,6 +964,12 @@ void CCurlFile::ParseAndCorrectUrl(CURL &url2)
            m_cipherlist = value;
          else if (name == "connection-timeout")
            m_connecttimeout = strtol(value.c_str(), NULL, 10);
@@ -55,10 +63,11 @@ diff -Naurp kodi-2c4eaebca3/xbmc/filesystem/CurlFile.cpp kodi-2c4eaebca3-patch/x
          else if (name == "failonerror")
            m_failOnError = value == "true";
          else if (name == "redirect-limit")
-diff -Naurp kodi-2c4eaebca3/xbmc/filesystem/CurlFile.h kodi-2c4eaebca3-patch/xbmc/filesystem/CurlFile.h
---- kodi-2c4eaebca3/xbmc/filesystem/CurlFile.h	2022-08-29 09:51:59.000000000 +0300
-+++ kodi-2c4eaebca3-patch/xbmc/filesystem/CurlFile.h	2022-08-29 10:05:45.000000000 +0300
-@@ -67,6 +67,7 @@ namespace XFILE
+diff --git a/xbmc/filesystem/CurlFile.h b/xbmc/filesystem/CurlFile.h
+index 2bc40ed..0c3b3f7 100644
+--- a/xbmc/filesystem/CurlFile.h
++++ b/xbmc/filesystem/CurlFile.h
+@@ -71,6 +71,7 @@ namespace XFILE
        void SetAcceptEncoding(const std::string& encoding) { m_acceptencoding = encoding; }
        void SetAcceptCharset(const std::string& charset) { m_acceptCharset = charset; }
        void SetTimeout(int connecttimeout) { m_connecttimeout = connecttimeout; }
@@ -66,7 +75,7 @@ diff -Naurp kodi-2c4eaebca3/xbmc/filesystem/CurlFile.h kodi-2c4eaebca3-patch/xbm
        void SetLowSpeedTime(int lowspeedtime) { m_lowspeedtime = lowspeedtime; }
        void SetPostData(const std::string& postdata) { m_postdata = postdata; }
        void SetReferer(const std::string& referer) { m_referer = referer; }
-@@ -173,6 +174,8 @@ namespace XFILE
+@@ -180,6 +181,8 @@ namespace XFILE
        std::string m_cipherlist;
        bool m_ftppasvip;
        int m_connecttimeout;
@@ -75,12 +84,13 @@ diff -Naurp kodi-2c4eaebca3/xbmc/filesystem/CurlFile.h kodi-2c4eaebca3-patch/xbm
        int m_redirectlimit;
        int m_lowspeedtime;
        bool m_opened;
-diff -Naurp kodi-2c4eaebca3/xbmc/filesystem/IFileTypes.h kodi-2c4eaebca3-patch/xbmc/filesystem/IFileTypes.h
---- kodi-2c4eaebca3/xbmc/filesystem/IFileTypes.h	2022-08-29 09:51:59.000000000 +0300
-+++ kodi-2c4eaebca3-patch/xbmc/filesystem/IFileTypes.h	2022-08-29 10:07:13.000000000 +0300
-@@ -79,6 +79,9 @@ enum CURLOPTIONTYPE
+diff --git a/xbmc/filesystem/IFileTypes.h b/xbmc/filesystem/IFileTypes.h
+index ba0eec0..779324c 100644
+--- a/xbmc/filesystem/IFileTypes.h
++++ b/xbmc/filesystem/IFileTypes.h
+@@ -92,6 +92,9 @@ enum class CURLOptionType
   * active-remote: Set the "active-remote" header
-  * auth: Set the authentication method. Possible values: any, anysafe, digest, ntlm
+  * auth: Set the authentication method. Possible values: any, anysafe, digest, ntlm, basic
   * connection-timeout: Set the connection timeout in seconds
 + * data-timeout: Set maximum time the transfer is allowed to complete in seconds
 + * lowspeed-time: It contains the time in number seconds that the transfer speed should be below the CURLOPT_LOW_SPEED_LIMIT (default 1 Byte/sec) for the library to consider it too slow and abort
@@ -88,3 +98,6 @@ diff -Naurp kodi-2c4eaebca3/xbmc/filesystem/IFileTypes.h kodi-2c4eaebca3-patch/x
   * cookie: Set the "cookie" header
   * customrequest: Set a custom HTTP request like DELETE
   * noshout: Set to true if kodi detects a stream as shoutcast by mistake.
+-- 
+2.47.3
+

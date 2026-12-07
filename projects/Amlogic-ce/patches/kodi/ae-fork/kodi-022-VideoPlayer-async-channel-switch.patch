@@ -1,7 +1,14 @@
-diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayer.cpp kodi-patch/xbmc/cores/VideoPlayer/VideoPlayer.cpp
---- kodi/xbmc/cores/VideoPlayer/VideoPlayer.cpp	2026-04-13 05:31:40.356739498 +0000
-+++ kodi-patch/xbmc/cores/VideoPlayer/VideoPlayer.cpp	2026-04-13 05:35:58.000000000 +0000
-@@ -790,10 +790,25 @@ CVideoPlayer::~CVideoPlayer()
+From 379764810757b396a8a3a0267b0a338f93142c36 Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:05 +0000
+Subject: [PATCH 08/40] kodi-022-VideoPlayer-async-channel-switch
+
+
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+index 9e5f4e1..c01abb5 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -838,10 +838,25 @@ CVideoPlayer::~CVideoPlayer()
  
  bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options)
  {
@@ -29,7 +36,7 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayer.cpp kodi-patch/xbmc/cores/Vi
      CDVDMsgOpenFile::FileParams params;
      params.m_item = file;
      params.m_options = options;
-@@ -803,6 +818,8 @@ bool CVideoPlayer::OpenFile(const CFileI
+@@ -851,6 +866,8 @@ bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options
      return true;
    }
  
@@ -38,7 +45,7 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayer.cpp kodi-patch/xbmc/cores/Vi
    m_item = file;
    m_playerOptions = options;
  
-@@ -1430,6 +1447,9 @@ void CVideoPlayer::Prepare()
+@@ -1653,6 +1670,9 @@ void CVideoPlayer::Prepare()
  
    if (!OpenInputStream())
    {
@@ -48,7 +55,7 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayer.cpp kodi-patch/xbmc/cores/Vi
      m_bAbortRequest = true;
      m_error = true;
      return;
-@@ -1456,6 +1476,9 @@ void CVideoPlayer::Prepare()
+@@ -1679,6 +1699,9 @@ void CVideoPlayer::Prepare()
  
    if (!OpenDemuxStream())
    {
@@ -58,7 +65,7 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayer.cpp kodi-patch/xbmc/cores/Vi
      m_bAbortRequest = true;
      m_error = true;
      return;
-@@ -1612,6 +1635,9 @@ void CVideoPlayer::Process()
+@@ -1860,6 +1883,9 @@ void CVideoPlayer::Process()
      {
        if (OpenInputStream() == false)
        {
@@ -68,7 +75,7 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayer.cpp kodi-patch/xbmc/cores/Vi
          m_bAbortRequest = true;
          break;
        }
-@@ -1628,6 +1654,9 @@ void CVideoPlayer::Process()
+@@ -1876,6 +1902,9 @@ void CVideoPlayer::Process()
  
        if (OpenDemuxStream() == false)
        {
@@ -78,7 +85,7 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayer.cpp kodi-patch/xbmc/cores/Vi
          m_bAbortRequest = true;
          break;
        }
-@@ -1705,6 +1734,12 @@ void CVideoPlayer::Process()
+@@ -2020,6 +2049,12 @@ void CVideoPlayer::Process()
  
      if (!pPacket)
      {
@@ -90,8 +97,8 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayer.cpp kodi-patch/xbmc/cores/Vi
 +
        // when paused, demuxer could be be returning empty
        if (m_playSpeed == DVD_PLAYSPEED_PAUSE)
-         continue;
-@@ -2875,6 +2910,8 @@ void CVideoPlayer::HandleMessages()
+       {
+@@ -3475,6 +3510,8 @@ void CVideoPlayer::HandleMessages()
      {
        CDVDMsgOpenFile& msg(*std::static_pointer_cast<CDVDMsgOpenFile>(pMsg));
  
@@ -100,10 +107,11 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayer.cpp kodi-patch/xbmc/cores/Vi
        IPlayerCallback *cb = &m_callback;
        CFileItem fileItem(m_item);
        UpdateFileItemStreamDetails(fileItem, UpdateStreamDetails::UPDATE_IF_FLAGGED);
-diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayer.h kodi-patch/xbmc/cores/VideoPlayer/VideoPlayer.h
---- kodi/xbmc/cores/VideoPlayer/VideoPlayer.h	2026-04-13 05:31:40.356739498 +0000
-+++ kodi-patch/xbmc/cores/VideoPlayer/VideoPlayer.h	2026-04-13 05:32:30.980818413 +0000
-@@ -511,6 +511,7 @@ protected:
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
+index 63fb4e3..12718dd 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.h
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
+@@ -589,6 +589,7 @@ protected:
    bool m_bAbortRequest;
    bool m_error;
    bool m_bCloseRequest;
@@ -111,3 +119,6 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayer.h kodi-patch/xbmc/cores/Vide
  
    ECacheState  m_caching;
    XbmcThreads::EndTime<> m_cachingTimer;
+-- 
+2.47.3
+

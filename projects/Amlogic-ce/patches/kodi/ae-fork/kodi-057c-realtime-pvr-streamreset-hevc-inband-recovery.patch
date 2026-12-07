@@ -1,3 +1,9 @@
+From 92d01b5c09c4c44b9c5f4c32dcac6cefd0d81081 Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:09 +0000
+Subject: [PATCH 28/40] kodi-057c-realtime-pvr-streamreset-hevc-inband-recovery
+
+
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
 index 10a4635..d9f44b6 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
@@ -102,3 +108,6 @@ index 10a4635..d9f44b6 100644
    }
  
    // Keep the established readiness rule for non-realtime-PVR paths.
+-- 
+2.47.3
+

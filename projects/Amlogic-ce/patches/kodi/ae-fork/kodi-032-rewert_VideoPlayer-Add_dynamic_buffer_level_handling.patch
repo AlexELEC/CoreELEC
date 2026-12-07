@@ -1,7 +1,15 @@
-diff -Naurp kodi/system/settings/settings.xml kodi-patch/system/settings/settings.xml
---- kodi/system/settings/settings.xml	2026-06-24 15:12:00.450719683 +0000
-+++ kodi-patch/system/settings/settings.xml	2026-06-24 15:14:12.343010597 +0000
-@@ -993,6 +993,26 @@
+From fa08a5c5b6dd6e88aa47a0f58b25800e2cff663c Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:06 +0000
+Subject: [PATCH 11/40] 
+ kodi-032-rewert_VideoPlayer-Add_dynamic_buffer_level_handling
+
+
+diff --git a/system/settings/settings.xml b/system/settings/settings.xml
+index c480e8b..6edb4ad 100644
+--- a/system/settings/settings.xml
++++ b/system/settings/settings.xml
+@@ -1066,6 +1066,26 @@
          </setting>
        </group>
      </category>
@@ -28,9 +36,10 @@ diff -Naurp kodi/system/settings/settings.xml kodi-patch/system/settings/setting
    </section>
    <section id="media" label="14211" help="38101">
      <category id="library" label="14202" help="39004">
-diff -Naurp kodi/xbmc/cores/VideoPlayer/IVideoPlayer.h kodi-patch/xbmc/cores/VideoPlayer/IVideoPlayer.h
---- kodi/xbmc/cores/VideoPlayer/IVideoPlayer.h	2026-06-24 15:12:00.554719834 +0000
-+++ kodi-patch/xbmc/cores/VideoPlayer/IVideoPlayer.h	2026-06-24 15:14:12.439010875 +0000
+diff --git a/xbmc/cores/VideoPlayer/IVideoPlayer.h b/xbmc/cores/VideoPlayer/IVideoPlayer.h
+index 12a3ff8..c202b7c 100644
+--- a/xbmc/cores/VideoPlayer/IVideoPlayer.h
++++ b/xbmc/cores/VideoPlayer/IVideoPlayer.h
 @@ -21,15 +21,6 @@
  #define VideoPlayer_RDS      5
  #define VideoPlayer_ID3 6
@@ -47,7 +56,7 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/IVideoPlayer.h kodi-patch/xbmc/cores/Vid
  class CDVDMsg;
  class CDVDStreamInfo;
  class CProcessInfo;
-@@ -106,9 +97,6 @@ public:
+@@ -115,9 +106,6 @@ public:
    virtual void SetSpeed(int iSpeed) = 0;
    virtual bool IsEOS() { return false; };
    virtual bool SupportsExtention() const = 0;
@@ -57,7 +66,7 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/IVideoPlayer.h kodi-patch/xbmc/cores/Vid
  };
  
  class CDVDAudioCodec;
-@@ -136,8 +124,4 @@ public:
+@@ -145,8 +133,4 @@ public:
    virtual bool IsPassthrough() const = 0;
    virtual float GetDynamicRangeAmplification() const = 0;
    virtual bool IsEOS() { return false; }
@@ -66,9 +75,10 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/IVideoPlayer.h kodi-patch/xbmc/cores/Vid
 -  virtual void SetMaxDataSize(int iMaxDataSize) {}
 -  virtual int GetMaxDataSize() const = 0;
  };
-diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayer.cpp kodi-patch/xbmc/cores/VideoPlayer/VideoPlayer.cpp
---- kodi/xbmc/cores/VideoPlayer/VideoPlayer.cpp	2026-07-07 07:13:16.374348511 +0000
-+++ kodi-patch/xbmc/cores/VideoPlayer/VideoPlayer.cpp	2026-07-07 07:18:11.000000000 +0000
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+index c01abb5..8b6f2ad 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 @@ -58,7 +58,6 @@
  #include "utils/StreamDetails.h"
  #include "utils/StreamUtils.h"
@@ -77,7 +87,7 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayer.cpp kodi-patch/xbmc/cores/Vi
  #include "utils/URIUtils.h"
  #include "utils/Variant.h"
  #include "utils/log.h"
-@@ -1725,129 +1724,6 @@ bool CVideoPlayer::ReadPacket(DemuxPacke
+@@ -1410,129 +1409,6 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
    return false;
  }
  
@@ -207,7 +217,7 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayer.cpp kodi-patch/xbmc/cores/Vi
  bool CVideoPlayer::IsValidStream(const CCurrentStream& stream)
  {
    if(stream.id<0)
-@@ -2249,8 +2125,6 @@ void CVideoPlayer::Process()
+@@ -1927,8 +1803,6 @@ void CVideoPlayer::Process()
      // update player state
      UpdatePlayState(200);
  
@@ -216,10 +226,11 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayer.cpp kodi-patch/xbmc/cores/Vi
      // make sure we run subtitle process here
      m_VideoPlayerSubtitle->Process(m_clock.GetClock() + m_State.time_offset - m_VideoPlayerVideo->GetSubtitleDelay(), m_State.time_offset);
  
-diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayer.h kodi-patch/xbmc/cores/VideoPlayer/VideoPlayer.h
---- kodi/xbmc/cores/VideoPlayer/VideoPlayer.h	2026-06-24 15:12:00.558719840 +0000
-+++ kodi-patch/xbmc/cores/VideoPlayer/VideoPlayer.h	2026-06-24 15:14:12.439010875 +0000
-@@ -489,7 +489,6 @@ protected:
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
+index 12718dd..7370070 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.h
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
+@@ -518,7 +518,6 @@ protected:
    void SendPlayerMessage(std::shared_ptr<CDVDMsg> pMsg, unsigned int target);
  
    bool ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream);
@@ -227,10 +238,11 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayer.h kodi-patch/xbmc/cores/Vide
    bool IsValidStream(const CCurrentStream& stream);
    bool IsBetterStream(const CCurrentStream& current, CDemuxStream* stream);
    void CheckBetterStream(CCurrentStream& current, CDemuxStream* stream);
-diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayerAudio.cpp kodi-patch/xbmc/cores/VideoPlayer/VideoPlayerAudio.cpp
---- kodi/xbmc/cores/VideoPlayer/VideoPlayerAudio.cpp	2026-06-24 15:12:00.558719840 +0000
-+++ kodi-patch/xbmc/cores/VideoPlayer/VideoPlayerAudio.cpp	2026-06-24 15:14:12.439010875 +0000
-@@ -64,8 +64,8 @@ CVideoPlayerAudio::CVideoPlayerAudio(CDV
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerAudio.cpp b/xbmc/cores/VideoPlayer/VideoPlayerAudio.cpp
+index 17a7fdd..32b89c1 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerAudio.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayerAudio.cpp
+@@ -64,8 +64,8 @@ CVideoPlayerAudio::CVideoPlayerAudio(CDVDClock* pClock,
    m_prevskipped = false;
    m_maxspeedadjust = 0.0;
  
@@ -252,9 +264,10 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayerAudio.cpp kodi-patch/xbmc/cor
    s << std::fixed << std::setprecision(3) << m_messageQueue.GetTimeSize();
    s << "s, Kb/s:" << std::fixed << std::setprecision(2) << m_audioStats.GetBitrate() / 1024.0;
    s << ", ac:"   << m_processInfo.GetAudioDecoderName().c_str();
-diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayerAudio.h kodi-patch/xbmc/cores/VideoPlayer/VideoPlayerAudio.h
---- kodi/xbmc/cores/VideoPlayer/VideoPlayerAudio.h	2026-06-24 15:12:00.558719840 +0000
-+++ kodi-patch/xbmc/cores/VideoPlayer/VideoPlayerAudio.h	2026-06-24 15:14:12.439010875 +0000
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerAudio.h b/xbmc/cores/VideoPlayer/VideoPlayerAudio.h
+index d424ebc..e0309f2 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerAudio.h
++++ b/xbmc/cores/VideoPlayer/VideoPlayerAudio.h
 @@ -68,10 +68,6 @@ public:
    bool IsStalled() const override { return m_stalled;  }
    bool IsPassthrough() const override;
@@ -266,10 +279,11 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayerAudio.h kodi-patch/xbmc/cores
  protected:
  
    void OnStartup() override;
-diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp kodi-patch/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
---- kodi/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp	2026-06-24 15:12:00.558719840 +0000
-+++ kodi-patch/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp	2026-06-24 15:14:12.439010875 +0000
-@@ -71,8 +71,10 @@ CVideoPlayerVideo::CVideoPlayerVideo(CDV
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+index 1d4f89f..65f995b 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+@@ -72,8 +72,10 @@ CVideoPlayerVideo::CVideoPlayerVideo(CDVDClock* pClock,
    m_iDroppedRequest = 0;
    m_fForcedAspectRatio = 0;
  
@@ -282,7 +296,7 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp kodi-patch/xbmc/cor
    m_messageQueue.SetMaxTimeSize(messageQueueTimeSize);
  
    m_iDroppedFrames = 0;
-@@ -1097,8 +1099,7 @@ std::string CVideoPlayerVideo::GetPlayer
+@@ -1137,8 +1139,7 @@ std::string CVideoPlayerVideo::GetPlayerInfo()
    s << "vq:" << std::setw(2) << std::min(99, m_messageQueue.GetLevel()) << "% (" << std::setw(2) << std::min(99, m_messageQueue.GetLevel(true));
    if (m_pVideoCodec && m_processInfo.IsVideoHwDecoder())
      s << "%/" << std::setw(2) << std::min(99, m_pVideoCodec->GetDataLevel());
@@ -292,9 +306,10 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp kodi-patch/xbmc/cor
    s << "s, Mb/s:" << std::fixed << std::setprecision(2)
      << static_cast<double>(GetVideoBitrate()) / (1024.0 * 1024.0);
    s << ", dc:"   << m_processInfo.GetVideoDecoderName().c_str();
-diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayerVideo.h kodi-patch/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
---- kodi/xbmc/cores/VideoPlayer/VideoPlayerVideo.h	2026-06-24 15:12:00.558719840 +0000
-+++ kodi-patch/xbmc/cores/VideoPlayer/VideoPlayerVideo.h	2026-06-24 15:14:12.439010875 +0000
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerVideo.h b/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
+index 90cf16b..fbde07a 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
++++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
 @@ -75,10 +75,6 @@ public:
    void SetSpeed(int iSpeed) override;
    bool SupportsExtention() const override { return m_pVideoCodec && m_pVideoCodec->SupportsExtention(); }
@@ -306,3 +321,6 @@ diff -Naurp kodi/xbmc/cores/VideoPlayer/VideoPlayerVideo.h kodi-patch/xbmc/cores
    // classes
    CDVDOverlayContainer* m_pOverlayContainer;
    CDVDClock* m_pClock;
+-- 
+2.47.3
+

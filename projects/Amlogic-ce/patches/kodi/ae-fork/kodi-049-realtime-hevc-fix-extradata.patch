@@ -1,3 +1,9 @@
+From 28b3f02294c3099459cff15242ca58771147943c Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:07 +0000
+Subject: [PATCH 19/40] kodi-049-realtime-hevc-fix-extradata
+
+
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
 index bbff0b3..d438a04 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
@@ -198,10 +204,10 @@ index 0de15cc..6549e0f 100644
  };
 -
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index 2fdcd97..467aae9 100644
+index 63fa4d3..fe31d03 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1318,6 +1318,17 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1321,6 +1321,17 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
    const bool wasRealtimePlaybackStarted = realtime && m_State.streamsReady;
    const bool expectedRealtimeVideo = realtime && m_realtimeExpectVideoStream;
  
@@ -219,7 +225,7 @@ index 2fdcd97..467aae9 100644
    if (wasRealtimePlaybackStarted && expectedRealtimeVideo && m_CurrentVideo.id >= 0 &&
        m_CurrentVideo.hint.codec == AV_CODEC_ID_HEVC)
    {
-@@ -1668,8 +1679,12 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
+@@ -1671,8 +1682,12 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
  
          if (demuxerResetRetry)
          {
@@ -234,7 +240,7 @@ index 2fdcd97..467aae9 100644
          }
  
          HandleStreamReset(demuxerResetRetry, true);
-@@ -1677,11 +1692,12 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
+@@ -1680,11 +1695,12 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
        else if (forceInternalReset)
        {
          // In-place H.265 episode boundaries on Amlogic can expose a new stream
@@ -251,7 +257,7 @@ index 2fdcd97..467aae9 100644
        }
        else
        {
-@@ -1935,6 +1951,7 @@ void CVideoPlayer::Prepare()
+@@ -1939,6 +1955,7 @@ void CVideoPlayer::Prepare()
    m_realtimeStartupAudioStallGraceLogged = false;
    m_realtimeExpectVideoStream = false;
    m_realtimeForceVideoCodecReopen = false;
@@ -259,7 +265,7 @@ index 2fdcd97..467aae9 100644
    m_realtimeHevcPostResetGate = false;
    m_realtimeHevcPostResetVideoSeen = false;
    m_realtimeHevcPostResetAudioReady = false;
-@@ -2528,8 +2545,12 @@ void CVideoPlayer::Process()
+@@ -2532,8 +2549,12 @@ void CVideoPlayer::Process()
  
        if (demuxerResetRetry)
        {
@@ -274,7 +280,7 @@ index 2fdcd97..467aae9 100644
        }
  
        // A normal demux packet means the demuxer had another chance to expose
-@@ -2643,8 +2664,12 @@ void CVideoPlayer::Process()
+@@ -2657,8 +2678,12 @@ void CVideoPlayer::Process()
  
          if (demuxerResetRetry)
          {
@@ -289,7 +295,7 @@ index 2fdcd97..467aae9 100644
          }
  
          HandleStreamReset(demuxerResetRetry, true);
-@@ -6001,6 +6026,14 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
+@@ -6025,6 +6050,14 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
  
    if (res)
    {
@@ -304,7 +310,7 @@ index 2fdcd97..467aae9 100644
      if (current.type == StreamType::SUBTITLE)
      {
        m_pSubtitleDemuxer = subtitleDemuxer;
-@@ -6047,6 +6080,12 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
+@@ -6071,6 +6104,12 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
      }
      else if (stream && !m_bStop)
      {
@@ -318,10 +324,10 @@ index 2fdcd97..467aae9 100644
                  "VideoPlayer: realtime HEVC stream has no extradata yet, keep stream enabled for retry");
      }
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
-index 92b4326..87532cb 100644
+index a95dc44..76dafef 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
-@@ -718,6 +718,9 @@ protected:
+@@ -722,6 +722,9 @@ protected:
    bool m_realtimeStartupBufferingAllowed{true};
    bool m_realtimeExpectVideoStream{false};
    bool m_realtimeForceVideoCodecReopen{false};
@@ -331,3 +337,6 @@ index 92b4326..87532cb 100644
    bool m_realtimeHevcPostResetGate{false};
    bool m_realtimeHevcPostResetVideoSeen{false};
    bool m_realtimeHevcPostResetAudioReady{false};
+-- 
+2.47.3
+

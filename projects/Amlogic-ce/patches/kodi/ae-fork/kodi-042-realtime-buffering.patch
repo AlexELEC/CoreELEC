@@ -1,8 +1,14 @@
+From 60620eb73da955272d7c4ba638f98853ab797842 Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:06 +0000
+Subject: [PATCH 12/40] kodi-042-realtime-buffering
+
+
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index 0845416..f4ab1a3 100644
+index 8b6f2ad..c7819a0 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1094,22 +1094,24 @@ void CVideoPlayer::UpdateHasVideoAudio()
+@@ -1097,22 +1097,24 @@ void CVideoPlayer::UpdateHasVideoAudio()
      m_HasAudio = false;
  }
  
@@ -31,7 +37,7 @@ index 0845416..f4ab1a3 100644
    {
      // choose video base layer as default if dual layer stream
      // only demuxer streams can be dual layer, nav and external streams are not
-@@ -1133,8 +1135,14 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
+@@ -1136,8 +1138,14 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
    }
    if (!valid)
    {
@@ -48,7 +54,7 @@ index 0845416..f4ab1a3 100644
    }
  
    // open audio stream
-@@ -1142,7 +1150,8 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
+@@ -1145,7 +1153,8 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
    if (!m_playerOptions.videoOnly)
    {
      PredicateAudioFilter af(m_processInfo->GetVideoSettings().m_AudioStream, m_playerOptions.preferStereo);
@@ -58,7 +64,7 @@ index 0845416..f4ab1a3 100644
      {
        if(OpenStream(m_CurrentAudio, stream.demuxerId, stream.id, stream.source, reset))
        {
-@@ -1150,12 +1159,18 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
+@@ -1153,12 +1162,18 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
          break;
        }
      }
@@ -79,7 +85,7 @@ index 0845416..f4ab1a3 100644
    }
  
    UpdateHasVideoAudio();
-@@ -1274,10 +1289,188 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
+@@ -1277,10 +1292,188 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
  
    if (noBlurayMenu)
      SynchronizeDemuxer();
@@ -268,7 +274,7 @@ index 0845416..f4ab1a3 100644
  bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
  {
  
-@@ -1318,12 +1511,54 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
+@@ -1321,12 +1514,54 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
      // stream changed, update and open defaults
      if (packet->iStreamId == DMX_SPECIALID_STREAMCHANGE)
      {
@@ -325,7 +331,7 @@ index 0845416..f4ab1a3 100644
  
        // OpenDefaultStreams() returns early while DVD/BD navigation controls stream
        // selection, so reevaluate here as well (we may have switched from/to a radio
-@@ -1332,25 +1567,11 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
+@@ -1335,25 +1570,11 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
  
        return true;
      }
@@ -355,7 +361,7 @@ index 0845416..f4ab1a3 100644
        return true;
      }
  
-@@ -1374,31 +1595,37 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
+@@ -1377,31 +1598,37 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
            {
              if (now - m_lastStreamResetTime > minResetInterval)
              {
@@ -405,7 +411,7 @@ index 0845416..f4ab1a3 100644
        }
      }
      return true;
-@@ -1533,6 +1760,20 @@ void CVideoPlayer::Prepare()
+@@ -1537,6 +1764,20 @@ void CVideoPlayer::Prepare()
    m_offset_pts = 0;
    m_CurrentAudio.lastdts = DVD_NOPTS_VALUE;
    m_CurrentVideo.lastdts = DVD_NOPTS_VALUE;
@@ -426,7 +432,7 @@ index 0845416..f4ab1a3 100644
  
    IPlayerCallback *cb = &m_callback;
    CFileItem fileItem = m_item;
-@@ -1699,22 +1940,8 @@ void CVideoPlayer::Prepare()
+@@ -1703,22 +1944,8 @@ void CVideoPlayer::Prepare()
    if (m_pInputStream->IsRealtime() &&
        m_pInputStream->IsStreamType(DVDSTREAM_TYPE_ADDON))
    {
@@ -451,7 +457,7 @@ index 0845416..f4ab1a3 100644
    }
  }
  
-@@ -1790,6 +2017,9 @@ void CVideoPlayer::Process()
+@@ -1794,6 +2021,9 @@ void CVideoPlayer::Process()
            !m_SelectionStreams.m_Streams.empty())
          OpenDefaultStreams();
  
@@ -461,7 +467,7 @@ index 0845416..f4ab1a3 100644
        UpdatePlayState(0);
      }
  
-@@ -1808,11 +2038,81 @@ void CVideoPlayer::Process()
+@@ -1812,11 +2042,81 @@ void CVideoPlayer::Process()
        int audioLevel = 90;
        int videoLevel = 90;
        bool fillBuffer = false;
@@ -544,7 +550,7 @@ index 0845416..f4ab1a3 100644
        {
          fillBuffer = true;
        }
-@@ -1820,17 +2120,91 @@ void CVideoPlayer::Process()
+@@ -1824,17 +2124,91 @@ void CVideoPlayer::Process()
          m_pDemuxer->FillBuffer(fillBuffer);
      }
  
@@ -645,7 +651,7 @@ index 0845416..f4ab1a3 100644
      {
        if (m_playSpeed == DVD_PLAYSPEED_PAUSE &&
            m_demuxerSpeed != DVD_PLAYSPEED_PAUSE)
-@@ -1842,7 +2216,7 @@ void CVideoPlayer::Process()
+@@ -1846,7 +2220,7 @@ void CVideoPlayer::Process()
        emptySince.reset();
  
        while (m_pSubtitleDemuxer && !m_bAbortRequest && m_VideoPlayerSubtitle->AcceptsData() &&
@@ -654,7 +660,7 @@ index 0845416..f4ab1a3 100644
        {
          DemuxPacket* packet = m_pSubtitleDemuxer->Read();
          if (!packet)
-@@ -1888,6 +2262,29 @@ void CVideoPlayer::Process()
+@@ -1892,6 +2266,29 @@ void CVideoPlayer::Process()
      CDemuxStream *pStream = NULL;
      const auto readStart = std::chrono::steady_clock::now();
      ReadPacket(pPacket, pStream);
@@ -684,7 +690,7 @@ index 0845416..f4ab1a3 100644
      if (pPacket && !pStream)
      {
        const auto now = std::chrono::steady_clock::now();
-@@ -1980,6 +2377,66 @@ void CVideoPlayer::Process()
+@@ -1994,6 +2391,66 @@ void CVideoPlayer::Process()
          continue;
        }
  
@@ -751,7 +757,7 @@ index 0845416..f4ab1a3 100644
        // input stream asked us to just retry
        if(next == CDVDInputStream::NEXTSTREAM_RETRY)
        {
-@@ -2423,153 +2880,53 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -2437,153 +2894,53 @@ void CVideoPlayer::HandlePlaySpeed()
    if (tolerateStall && m_caching != CACHESTATE_DONE)
      SetCaching(CACHESTATE_DONE);
  
@@ -952,22 +958,20 @@ index 0845416..f4ab1a3 100644
  
    // sync streams to clock
    if ((m_CurrentVideo.syncState == IDVDStreamPlayer::SYNC_WAITSYNC) ||
-@@ -2592,8 +2949,10 @@ void CVideoPlayer::HandlePlaySpeed()
-     const bool syncVideo = m_CurrentVideo.syncState == IDVDStreamPlayer::SYNC_WAITSYNC &&
+@@ -2607,8 +2964,8 @@ void CVideoPlayer::HandlePlaySpeed()
                             (m_CurrentVideo.avsync == CCurrentStream::AV_SYNC_CONT ||
                              m_CurrentAudio.syncState == IDVDStreamPlayer::SYNC_INSYNC);
--    const bool deferNoPts = ShouldDeferSync(video && audio && !syncAudio && !syncVideo,
--                                            std::chrono::steady_clock::now());
-+    const bool deferNoPts =
-+        !realtime &&
-+        ShouldDeferSync(video && audio && !syncAudio && !syncVideo,
-+                        std::chrono::steady_clock::now());
- 
-     if (syncAudio)
-     {
-@@ -2614,7 +2973,10 @@ void CVideoPlayer::HandlePlaySpeed()
+     const bool ready = video && audio && !syncAudio && !syncVideo;
+-    const bool deferNoPts = ShouldDeferSync(ready, std::chrono::steady_clock::now());
+-    // the clock waits until the release lead holds for the display mode video starts on
++    const bool deferNoPts = !realtime && ShouldDeferSync(ready, std::chrono::steady_clock::now());
++    // Preserve upstream's display-release lead gate for video startup.
+     const bool videoStart = ready && m_CurrentVideo.starttime != DVD_NOPTS_VALUE &&
+                             m_CurrentVideo.packets > 0 && m_playSpeed != DVD_PLAYSPEED_PAUSE;
+     const std::optional<double> releaseLead =
+@@ -2638,7 +2995,10 @@ void CVideoPlayer::HandlePlaySpeed()
      }
-     else if (video && audio && !deferNoPts)
+     else if (video && audio && !deferNoPts && !m_startHeldForLead)
      {
 -      double clock = 0;
 +      // Preserve the realtime startup behavior: do not anchor the master clock to
@@ -977,8 +981,8 @@ index 0845416..f4ab1a3 100644
        if (m_CurrentAudio.syncState == IDVDStreamPlayer::SYNC_WAITSYNC)
          CLog::Log(LOGDEBUG, "VideoPlayer::Sync - Audio - pts: {:.3f}, cache: {:.3f}, totalcache: {:.3f}, packets:{:d} level:{:d}",
                               m_CurrentAudio.starttime / DVD_TIME_BASE, m_CurrentAudio.cachetime / DVD_TIME_BASE, m_CurrentAudio.cachetotal / DVD_TIME_BASE, m_CurrentAudio.packets, m_VideoPlayerAudio->GetLevel());
-@@ -2658,6 +3020,18 @@ void CVideoPlayer::HandlePlaySpeed()
-         clock = m_CurrentVideo.starttime - m_CurrentVideo.cachetotal;
+@@ -2682,6 +3042,18 @@ void CVideoPlayer::HandlePlaySpeed()
+         clock = m_CurrentVideo.starttime - DVD_MSEC_TO_TIME(*releaseLead);
        }
  
 +      if (realtime && clock == DVD_NOPTS_VALUE)
@@ -996,8 +1000,8 @@ index 0845416..f4ab1a3 100644
        m_syncStartPtsWait.reset();
        m_clock.Discontinuity(clock);
        m_CurrentAudio.syncState = IDVDStreamPlayer::SYNC_INSYNC;
-@@ -2669,7 +3043,34 @@ void CVideoPlayer::HandlePlaySpeed()
-           std::make_shared<CDVDMsgDouble>(CDVDMsg::GENERAL_RESYNC, clock), 1);
+@@ -2695,7 +3067,34 @@ void CVideoPlayer::HandlePlaySpeed()
+       m_seekStart = false;
        m_VideoPlayerVideo->SendMessage(
            std::make_shared<CDVDMsgDouble>(CDVDMsg::GENERAL_RESYNC, clock), 1);
 -      SetCaching(CACHESTATE_DONE);
@@ -1032,9 +1036,9 @@ index 0845416..f4ab1a3 100644
        UpdatePlayState(0);
  
        m_syncTimer.Set(3000ms);
-@@ -2711,6 +3112,377 @@ void CVideoPlayer::HandlePlaySpeed()
-   else
-     m_syncStartPtsWait.reset();
+@@ -2725,6 +3124,377 @@ void CVideoPlayer::HandlePlaySpeed()
+     m_startHeldForLead = false;
+   }
  
 +  const bool realtimeSynced =
 +      (m_CurrentAudio.id < 0 || m_CurrentAudio.syncState == IDVDStreamPlayer::SYNC_INSYNC) &&
@@ -1410,7 +1414,7 @@ index 0845416..f4ab1a3 100644
    // handle ff/rw
    if (m_playSpeed != DVD_PLAYSPEED_NORMAL && m_playSpeed != DVD_PLAYSPEED_PAUSE)
    {
-@@ -4939,21 +5711,6 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
+@@ -4965,21 +5735,6 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
    if (hint.flags & AV_DISPOSITION_ATTACHED_PIC)
      return false;
  
@@ -1432,7 +1436,7 @@ index 0845416..f4ab1a3 100644
    IDVDStreamPlayer* player = GetStreamPlayer(m_CurrentVideo.player);
    if(player == nullptr)
      return false;
-@@ -4967,6 +5724,24 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
+@@ -4993,6 +5748,24 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
      if (!player->OpenStream(hint))
        return false;
  
@@ -1458,10 +1462,10 @@ index 0845416..f4ab1a3 100644
  
      const std::shared_ptr<CDVDInputStream::IExtentionStream>  pExt = std::dynamic_pointer_cast<CDVDInputStream::IExtentionStream>(m_pInputStream);
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
-index c6df7dc..841ed88 100644
+index 7370070..f4dcbd5 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
-@@ -517,6 +517,7 @@ protected:
+@@ -518,6 +518,7 @@ protected:
    void SendPlayerMessage(std::shared_ptr<CDVDMsg> pMsg, unsigned int target);
  
    bool ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream);
@@ -1469,7 +1473,7 @@ index c6df7dc..841ed88 100644
    bool IsValidStream(const CCurrentStream& stream);
    bool IsBetterStream(const CCurrentStream& current, CDemuxStream* stream);
    void CheckBetterStream(CCurrentStream& current, CDemuxStream* stream);
-@@ -525,7 +526,7 @@ protected:
+@@ -526,7 +527,7 @@ protected:
    bool OpenInputStream();
    bool OpenDemuxStream();
    void CloseDemuxer();
@@ -1478,7 +1482,7 @@ index c6df7dc..841ed88 100644
    void UpdateHasVideoAudio();
  
    void UpdatePlayState(double timeout);
-@@ -697,6 +698,20 @@ protected:
+@@ -701,6 +702,20 @@ protected:
    bool m_HasAudio;
  
    std::chrono::steady_clock::time_point m_lastStreamResetTime;
@@ -1499,3 +1503,6 @@ index c6df7dc..841ed88 100644
  
    bool m_updateStreamDetails{false};
  
+-- 
+2.47.3
+

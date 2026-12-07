@@ -1,3 +1,9 @@
+From bba531d0e6c1cda3db4f9b616fb394eb69f4cfeb Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:09 +0000
+Subject: [PATCH 33/40] kodi-063-curl-abort-wakeup
+
+
 diff --git a/xbmc/addons/interfaces/Filesystem.cpp b/xbmc/addons/interfaces/Filesystem.cpp
 index 4bf0cf0..fa65c25 100644
 --- a/xbmc/addons/interfaces/Filesystem.cpp
@@ -152,7 +158,7 @@ index fc6d3ab..55a8a58 100644
    int64_t Seek(int64_t offset, int whence) override;
    bool IsEOF() override;
 diff --git a/xbmc/cores/VideoPlayer/DVDInputStreams/InputStreamAddon.cpp b/xbmc/cores/VideoPlayer/DVDInputStreams/InputStreamAddon.cpp
-index f26f43d..c6ccb50 100644
+index 26b7053..ad28da9 100644
 --- a/xbmc/cores/VideoPlayer/DVDInputStreams/InputStreamAddon.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDInputStreams/InputStreamAddon.cpp
 @@ -204,6 +204,12 @@ bool CInputStreamAddon::Open()
@@ -181,10 +187,10 @@ index 2f1990c..bf1f363 100644
    int64_t Seek(int64_t offset, int whence) override;
    int64_t GetLength() override;
 diff --git a/xbmc/filesystem/CurlFile.cpp b/xbmc/filesystem/CurlFile.cpp
-index cfa0c3b..d0dbfbe 100644
+index 8b5d2c5..585f58e 100644
 --- a/xbmc/filesystem/CurlFile.cpp
 +++ b/xbmc/filesystem/CurlFile.cpp
-@@ -1109,9 +1109,16 @@ bool CCurlFile::IsInternet()
+@@ -1111,9 +1111,16 @@ bool CCurlFile::IsInternet()
    return found;
  }
  
@@ -202,7 +208,7 @@ index cfa0c3b..d0dbfbe 100644
    while (m_opened)
      KODI::TIME::Sleep(1ms);
  }
-@@ -1772,9 +1779,6 @@ ssize_t CCurlFile::CReadState::Read(void* lpBuf, size_t uiBufSize)
+@@ -1774,9 +1781,6 @@ ssize_t CCurlFile::CReadState::Read(void* lpBuf, size_t uiBufSize)
  int8_t CCurlFile::CReadState::FillBuffer(unsigned int want)
  {
    int retry = 0;
@@ -212,7 +218,7 @@ index cfa0c3b..d0dbfbe 100644
  
    // only attempt to fill buffer if transactions still running and buffer
    // doesn't exceed required size already
-@@ -1909,71 +1913,17 @@ int8_t CCurlFile::CReadState::FillBuffer(unsigned int want)
+@@ -1911,71 +1915,17 @@ int8_t CCurlFile::CReadState::FillBuffer(unsigned int want)
      {
        case CURLM_OK:
        {
@@ -440,3 +446,6 @@ index 3925fff..2999ea7 100644
    virtual int64_t GetPosition() = 0;
    virtual int64_t GetLength() = 0;
    virtual void Flush() { }
+-- 
+2.47.3
+

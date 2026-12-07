@@ -1,6 +1,13 @@
-diff -Naurp kodi/system/keymaps/keyboard.xml kodi-patch/system/keymaps/keyboard.xml
---- kodi/system/keymaps/keyboard.xml	2026-07-20 08:13:10.000000000 +0000
-+++ kodi-patch/system/keymaps/keyboard.xml	2026-07-20 10:34:13.000000000 +0000
+From 621514076d5db0b76fc52d11499c57301c8634c5 Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:04 +0000
+Subject: [PATCH 03/40] kodi-005-keyboard_xml
+
+
+diff --git a/system/keymaps/keyboard.xml b/system/keymaps/keyboard.xml
+index fd9c8d5..3decc75 100644
+--- a/system/keymaps/keyboard.xml
++++ b/system/keymaps/keyboard.xml
 @@ -61,6 +61,7 @@
        <m>Menu</m>
        <n mod="ctrl">ActivateWindow(PlayerControls)</n>
@@ -9,7 +16,7 @@ diff -Naurp kodi/system/keymaps/keyboard.xml kodi-patch/system/keymaps/keyboard.
        <s mod="alt">ActivateWindow(Settings)</s>
        <escape>Back</escape>
        <escape mod="longpress">Back</escape>
-@@ -119,6 +120,11 @@
+@@ -120,6 +121,11 @@
        <j>ActivateWindow(RadioChannels)</j>
        <k>ActivateWindow(TVRecordings)</k>
        <b>ActivateWindow(TVTimers)</b>
@@ -21,7 +28,7 @@ diff -Naurp kodi/system/keymaps/keyboard.xml kodi-patch/system/keymaps/keyboard.
        <!-- PVR -->
        <red>ActivateWindow(TVChannels)</red>
        <green>ActivateWindow(Videos)</green>
-@@ -139,10 +145,14 @@
+@@ -140,10 +146,14 @@
        <volume_mute>Mute</volume_mute>
        <volume_down>VolumeDown</volume_down>
        <volume_up>VolumeUp</volume_up>
@@ -40,7 +47,7 @@ diff -Naurp kodi/system/keymaps/keyboard.xml kodi-patch/system/keymaps/keyboard.
        <stop>Stop</stop>
        <play_pause>PlayPause</play_pause>
        <play_pause mod="longpress">Info</play_pause>
-@@ -219,6 +229,7 @@
+@@ -220,6 +230,7 @@
        <k mod="ctrl,shift">ReloadKeymaps</k>
        <d mod="ctrl,shift">ToggleDebug</d>
        <r mod="ctrl,shift">ToggleDirtyRegionVisualization</r>
@@ -48,7 +55,7 @@ diff -Naurp kodi/system/keymaps/keyboard.xml kodi-patch/system/keymaps/keyboard.
        <f11>HDRToggle</f11>
      </keyboard>
    </global>
-@@ -425,6 +436,7 @@
+@@ -426,6 +437,7 @@
        <o>PlayerProcessInfo</o>
        <o mod="ctrl,shift">PlayerDebug</o>
        <o mod="alt">PlayerDebugVideo</o>
@@ -56,7 +63,7 @@ diff -Naurp kodi/system/keymaps/keyboard.xml kodi-patch/system/keymaps/keyboard.
        <z>AspectRatio</z>
        <zoom>AspectRatio</zoom>
        <t>ShowSubtitles</t>
-@@ -441,7 +453,8 @@
+@@ -442,7 +454,8 @@
        <down mod="longpress">NextSubtitle</down>
        <left mod="alt">PlayerControl(tempodown)</left>
        <right mod="alt">PlayerControl(tempoup)</right>
@@ -66,7 +73,7 @@ diff -Naurp kodi/system/keymaps/keyboard.xml kodi-patch/system/keymaps/keyboard.
        <a mod="ctrl">DialogSelectAudio</a>
        <leftquote>DialogSelectAudio</leftquote>
        <escape>Fullscreen</escape>
-@@ -664,7 +677,7 @@
+@@ -668,7 +681,7 @@
        <subtitle>NextSubtitle</subtitle>
        <subtitle mod="longpress">ShowSubtitles</subtitle>
        <l>DialogSelectSubtitle</l>
@@ -75,7 +82,7 @@ diff -Naurp kodi/system/keymaps/keyboard.xml kodi-patch/system/keymaps/keyboard.
        <escape>Fullscreen</escape>
        <return>Select</return>
        <enter>Select</enter>      <!-- backspace>Fullscreen</backspace -->
-@@ -771,10 +784,10 @@
+@@ -775,10 +788,10 @@
    </NumericInput>
    <FullscreenLiveTV>
      <keyboard>
@@ -90,7 +97,7 @@ diff -Naurp kodi/system/keymaps/keyboard.xml kodi-patch/system/keymaps/keyboard.
        <return>OSD</return>
        <enter>OSD</enter>
        <ok>OSD</ok>
-@@ -786,12 +799,14 @@
+@@ -790,12 +803,14 @@
        <ok mod="longpress">ActivateWindow(PVROSDChannels)</ok>
        <select mod="longpress">ActivateWindow(PVROSDChannels)</select>
        <leftquote>DialogSelectAudio</leftquote>
@@ -105,3 +112,6 @@ diff -Naurp kodi/system/keymaps/keyboard.xml kodi-patch/system/keymaps/keyboard.
      </keyboard>
    </FullscreenLiveTV>
    <FullscreenRadio>
+-- 
+2.47.3
+

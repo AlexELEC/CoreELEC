@@ -1,8 +1,14 @@
+From 58059c21c2b98b57cdb6c5c26fe0ec12781e6ad2 Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:09 +0000
+Subject: [PATCH 29/40] kodi-058-pvr-hevc-inband-ts-readiness
+
+
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
-index aaa270f..7d72ca0 100644
+index 00149e8..e6a36fe 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
-@@ -1918,10 +1918,12 @@ void CDVDDemuxFFmpeg::RestoreProbedStreamParameters()
+@@ -1917,10 +1917,12 @@ void CDVDDemuxFFmpeg::RestoreProbedStreamParameters()
      }
  
      // Only fill in what the re-open does not know, and never extradata or ch_layout:
@@ -19,7 +25,7 @@ index aaa270f..7d72ca0 100644
      AVCodecParameters* cur = st->codecpar;
  
      if (cur->profile == AV_PROFILE_UNKNOWN)
-@@ -3130,8 +3132,10 @@ TRANSPORT_STREAM_STATE CDVDDemuxFFmpeg::TransportStreamVideoState()
+@@ -3140,8 +3142,10 @@ TRANSPORT_STREAM_STATE CDVDDemuxFFmpeg::TransportStreamVideoState()
        if (st->codecpar->codec_type == AVMEDIA_TYPE_VIDEO)
        {
          if (idx == m_pkt.pkt.stream_index && m_pkt.pkt.dts != AV_NOPTS_VALUE &&
@@ -32,7 +38,7 @@ index aaa270f..7d72ca0 100644
          {
            if (!m_startTime)
            {
-@@ -3153,8 +3157,10 @@ TRANSPORT_STREAM_STATE CDVDDemuxFFmpeg::TransportStreamVideoState()
+@@ -3163,8 +3167,10 @@ TRANSPORT_STREAM_STATE CDVDDemuxFFmpeg::TransportStreamVideoState()
        if (st->codecpar->codec_type == AVMEDIA_TYPE_VIDEO)
        {
          if (static_cast<int>(i) == m_pkt.pkt.stream_index && m_pkt.pkt.dts != AV_NOPTS_VALUE &&
@@ -45,3 +51,6 @@ index aaa270f..7d72ca0 100644
          {
            if (!m_startTime)
            {
+-- 
+2.47.3
+

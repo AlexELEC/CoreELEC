@@ -1,3 +1,9 @@
+From 2d3adfd314a4e3e5cb177f9fc1cbb50533203d54 Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:09 +0000
+Subject: [PATCH 31/40] kodi-060-fix-player-debug-info-redraw
+
+
 diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DebugRenderer.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/DebugRenderer.cpp
 index d7f3879..45fa8a1 100644
 --- a/xbmc/cores/VideoPlayer/VideoRenderers/DebugRenderer.cpp
@@ -15,10 +21,10 @@ index d7f3879..45fa8a1 100644
  }
  
 diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
-index 83618bf..98a5694 100644
+index 4fdc42e..1b83be3 100644
 --- a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
-@@ -1032,6 +1032,11 @@ void CRenderManager::ToggleDebug()
+@@ -1161,6 +1161,11 @@ void CRenderManager::ToggleDebug()
    m_renderDebug = isEnabled;
    m_debugTimer.SetExpired();
    m_renderDebugVideo = false;
@@ -30,7 +36,7 @@ index 83618bf..98a5694 100644
  }
  
  void CRenderManager::ToggleDebugVideo()
-@@ -1045,6 +1050,9 @@ void CRenderManager::ToggleDebugVideo()
+@@ -1174,6 +1179,9 @@ void CRenderManager::ToggleDebugVideo()
    m_renderDebug = isEnabled;
    m_debugTimer.SetExpired();
    m_renderDebugVideo = true;
@@ -40,3 +46,6 @@ index 83618bf..98a5694 100644
  }
  
  void CRenderManager::SetSubtitleVerticalPosition(int value, bool save)
+-- 
+2.47.3
+

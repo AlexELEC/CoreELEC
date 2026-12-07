@@ -1,3 +1,9 @@
+From 733a128efbc8f7e9534a9a6111ee956089360868 Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:09 +0000
+Subject: [PATCH 32/40] kodi-062-FileCache-reopen-source
+
+
 diff --git a/xbmc/filesystem/FileCache.cpp b/xbmc/filesystem/FileCache.cpp
 index b0ad2b5..8e2d8bb 100644
 --- a/xbmc/filesystem/FileCache.cpp
@@ -176,3 +182,6 @@ index 3d4be10..191c34a 100644
      CEvent m_seekEvent;
      CEvent m_seekEnded;
      int64_t m_nSeekResult = 0;
+-- 
+2.47.3
+

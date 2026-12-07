@@ -1,3 +1,9 @@
+From 59189a3ba4bbfcfb98f5abc3401902909011d599 Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:10 +0000
+Subject: [PATCH 38/40] kodi-073-h264-realtime-reset-functional
+
+
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
 index 5172ef7..85e6895 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
@@ -36,10 +42,10 @@ index 5172ef7..85e6895 100644
          return true;
      }
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index d209aad..0207dd6 100644
+index 35b2ff1..b8a02e4 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1416,13 +1416,13 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1419,13 +1419,13 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
  
    if (!expectedRealtimeVideo)
    {
@@ -60,7 +66,7 @@ index d209aad..0207dd6 100644
    }
  
    m_realtimeStreamResetLastTry = now;
-@@ -1710,28 +1710,34 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1713,28 +1713,34 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
    m_realtimePostTransitionVideoDropSince = {};
    m_realtimePostTransitionVideoDropLogged = false;
  
@@ -113,7 +119,7 @@ index d209aad..0207dd6 100644
    }
  
    // Keep the aggressive post-transition read window only for in-place realtime
-@@ -2134,13 +2140,13 @@ void CVideoPlayer::Prepare()
+@@ -2138,13 +2144,13 @@ void CVideoPlayer::Prepare()
    m_realtimeHevcExtradataPendingCodec = AV_CODEC_ID_NONE;
    m_realtimeHevcExtradataPendingWidth = 0;
    m_realtimeHevcExtradataPendingHeight = 0;
@@ -134,7 +140,7 @@ index d209aad..0207dd6 100644
    m_realtimeNoStreamsSince = {};
    m_realtimeStreamTransitionReadUntil = {};
    m_realtimeStreamResetPending = false;
-@@ -3133,12 +3139,14 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3147,12 +3153,14 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
  {
    CheckStreamChanges(m_CurrentAudio, pStream);
  
@@ -154,7 +160,7 @@ index d209aad..0207dd6 100644
    {
      // Normalize either signed form of a missing timestamp before the generic
      // CheckContinuity()/UpdateTimestamps() logic sees this packet. Those paths
-@@ -3153,18 +3161,18 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3167,18 +3175,18 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
      const auto now = std::chrono::steady_clock::now();
      auto logDrop = [&](const char* reason)
      {
@@ -180,7 +186,7 @@ index d209aad..0207dd6 100644
        }
      };
  
-@@ -3175,41 +3183,42 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3189,41 +3197,42 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
        return;
      }
  
@@ -235,7 +241,7 @@ index d209aad..0207dd6 100644
    }
  
    bool checkcont = CheckContinuity(m_CurrentAudio, pPacket);
-@@ -3248,10 +3257,14 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3262,10 +3271,14 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
  {
    CheckStreamChanges(m_CurrentVideo, pStream);
  
@@ -254,7 +260,7 @@ index d209aad..0207dd6 100644
    {
      // Normalize malformed/missing timestamp sentinels before generic continuity
      // and timestamp tracking sees this packet, just as in the audio path below.
-@@ -3268,15 +3281,16 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3282,15 +3295,16 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
      checkcont = CheckContinuity(m_CurrentVideo, pPacket);
      UpdateTimestamps(m_CurrentVideo, pPacket);
  
@@ -275,7 +281,7 @@ index d209aad..0207dd6 100644
                    videoDts / DVD_TIME_BASE);
        }
      }
-@@ -3791,14 +3805,14 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3804,14 +3818,14 @@ void CVideoPlayer::HandlePlaySpeed()
                audioStalled &&
                !videoStalled;
  
@@ -293,7 +299,7 @@ index d209aad..0207dd6 100644
                (!audioStalled || startupAudioStallRelease);
  
            if (releaseBuffering)
-@@ -3875,12 +3889,12 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3888,12 +3902,12 @@ void CVideoPlayer::HandlePlaySpeed()
              const bool stalledWithBufferedQueues =
                  realtimeQueuesBuffered && (audioStalled || videoStalled);
  
@@ -310,10 +316,10 @@ index d209aad..0207dd6 100644
                  (stalledWithBufferedQueues && emergencyResetPassed);
  
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
-index 8bb497c..ec5715f 100644
+index 44207cf..e224aae 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
-@@ -731,13 +731,13 @@ protected:
+@@ -735,13 +735,13 @@ protected:
    AVCodecID m_realtimeHevcExtradataPendingCodec{AV_CODEC_ID_NONE};
    int m_realtimeHevcExtradataPendingWidth{0};
    int m_realtimeHevcExtradataPendingHeight{0};
@@ -334,3 +340,6 @@ index 8bb497c..ec5715f 100644
    std::chrono::steady_clock::time_point m_realtimeStartupAudioStallGraceUntil{};
    bool m_realtimeStartupAudioStallGraceLogged{false};
  
+-- 
+2.47.3
+

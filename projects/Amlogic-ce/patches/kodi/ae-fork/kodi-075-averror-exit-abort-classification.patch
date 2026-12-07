@@ -1,77 +1,32 @@
-From 0000000000000000000000000000000000000002 Mon Sep 17 00:00:00 2001
-From: AlexELEC <patch@alexelec.invalid>
-Date: Mon, 30 Nov 2026 16:00:00 +0200
-Subject: [PATCH] kodi: distinguish explicit demux abort from transient
- AVERROR_EXIT
+From 070b6e1720d0098efe66cfdcaf2b7b82c5a9e87c Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:11 +0000
+Subject: [PATCH 40/40] kodi-075-averror-exit-abort-classification
 
-CDVDDemuxFFmpeg::Abort() is used both for playback termination
-and for internal realtime stream recovery. FFmpeg reports an
-interrupted av_read_frame() as AVERROR_EXIT in both cases.
-
-Do not treat an internal interruption or read timeout as EOF.
-An explicit abort from STOP or channel switch remains terminal.
-
-Keep the distinction at the demuxer API level so it does not
-depend on whether a particular CDVDInputStream subclass sets
-the base m_aborted flag in its Abort() implementation.
-
-Preserve the existing realtime MPEG-TS topology interrupt path.
-
----
- xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h       | 7 +++++++
- xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h | 3 +++
- xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp | 16 +++++++++++++++-
- xbmc/cores/VideoPlayer/VideoPlayer.cpp              | 2 +-
- 4 files changed, 26 insertions(+), 2 deletions(-)
 
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
+index 1c11795..4bd93cb 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
-@@ -253,6 +253,13 @@
+@@ -252,6 +252,13 @@ public:
+    */
    virtual void Abort() {}
  
-   /*
++  /*
 +   * Abort an active read, distinguishing a playback stop/channel switch from
 +   * an internal demuxer reset. Demuxers without separate handling retain the
 +   * original Abort() behavior.
 +   */
 +  virtual void Abort(bool) { Abort(); }
 +
-+  /*
+   /*
     * Flush the demuxer, if any data is kept in buffers, this should be freed now
     */
-   virtual void Flush() = 0;
-diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
---- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
-+++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
-@@ -13,6 +13,7 @@
- #include "DemuxStreamSSIF.h"
- #include "threads/CriticalSection.h"
- #include "threads/SystemClock.h"
-+#include <atomic>
- #include <chrono>
- #include <map>
- #include <memory>
-@@ -93,6 +94,7 @@
-   bool Reset() override ;
-   void Flush() override;
-   void Abort() override;
-+  void Abort(bool explicitAbort) override;
-   void SetSpeed(int iSpeed) override;
-   std::string GetFileName() override;
- 
-@@ -179,6 +181,7 @@
-   int m_seekStream;
- 
-   XbmcThreads::EndTime<> m_timeout;
-+  std::atomic_bool m_explicitAbort{false};
- 
-   // Due to limitations of ffmpeg, we only can detect a program change
-   // with a packet. This struct saves the packet for the next read and
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
+index 0d0340f..bc318b3 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
-@@ -236,7 +236,7 @@
+@@ -236,7 +236,7 @@ CDVDDemuxFFmpeg::~CDVDDemuxFFmpeg()
  
  bool CDVDDemuxFFmpeg::Aborted()
  {
@@ -80,7 +35,7 @@ diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp b/xbmc/cores/
      return true;
  
    return m_pInput && m_pInput->Aborted();
-@@ -889,6 +889,14 @@
+@@ -889,6 +889,14 @@ void CDVDDemuxFFmpeg::Flush()
  
  void CDVDDemuxFFmpeg::Abort()
  {
@@ -95,24 +50,53 @@ diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp b/xbmc/cores/
    m_timeout.SetExpired();
  }
  
-@@ -1317,6 +1325,13 @@
-         // The candidate topology no longer meets the normal stream-change rule.
+@@ -1318,6 +1326,13 @@ DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
          // Retry on the next ReadInternal call without flushing the transport.
          bReturnEmpty = true;
-+      }
+       }
 +      else if (m_pkt.result == AVERROR_EXIT && !Aborted())
 +      {
 +        // A read timeout or internal demux reset is transient. An explicit
 +        // STOP/channel switch is marked by Abort() and remains terminal.
 +        bReturnEmpty = true;
 +        timedOut = true;
-       }
++      }
        else if (m_pkt.result == AVERROR(EINTR) || m_pkt.result == AVERROR(EAGAIN))
        {
+         // timeout, probably no real error, return empty packet
+diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
+index e933da7..c5d4d0f 100644
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
+@@ -13,6 +13,7 @@
+ #include "DemuxStreamSSIF.h"
+ #include "threads/CriticalSection.h"
+ #include "threads/SystemClock.h"
++#include <atomic>
+ #include <chrono>
+ #include <map>
+ #include <memory>
+@@ -93,6 +94,7 @@ public:
+   bool Reset() override ;
+   void Flush() override;
+   void Abort() override;
++  void Abort(bool explicitAbort) override;
+   void SetSpeed(int iSpeed) override;
+   std::string GetFileName() override;
+ 
+@@ -179,6 +181,7 @@ protected:
+   int m_seekStream;
+ 
+   XbmcThreads::EndTime<> m_timeout;
++  std::atomic_bool m_explicitAbort{false};
+ 
+   // Due to limitations of ffmpeg, we only can detect a program change
+   // with a packet. This struct saves the packet for the next read and
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+index bed6676..5c1c41f 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1469,7 +1469,7 @@
+@@ -1470,7 +1470,7 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
  
    if (resetDemuxer)
    {
@@ -122,4 +106,5 @@ diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/Vid
      m_pDemuxer->Flush();
    }
 -- 
-2.43.0
+2.47.3
+
