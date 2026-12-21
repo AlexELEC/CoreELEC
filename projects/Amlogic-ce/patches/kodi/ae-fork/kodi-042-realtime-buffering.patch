@@ -411,7 +411,7 @@ index 8b6f2ad..c7819a0 100644
        }
      }
      return true;
-@@ -1537,6 +1764,20 @@ void CVideoPlayer::Prepare()
+@@ -1537,8 +1764,22 @@ void CVideoPlayer::Prepare()
    m_offset_pts = 0;
    m_CurrentAudio.lastdts = DVD_NOPTS_VALUE;
    m_CurrentVideo.lastdts = DVD_NOPTS_VALUE;
@@ -429,6 +429,8 @@ index 8b6f2ad..c7819a0 100644
 +  m_realtimeStreamResetPending = false;
 +  m_realtimeStreamResetLastTry = {};
 +  m_realtimeStreamResetPendingSince = {};
+   m_CurrentAudio.dispTime = 0;
+   m_CurrentVideo.dispTime = 0;
  
    IPlayerCallback *cb = &m_callback;
    CFileItem fileItem = m_item;

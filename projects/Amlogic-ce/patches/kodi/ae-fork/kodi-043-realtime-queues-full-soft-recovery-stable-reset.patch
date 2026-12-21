@@ -19,13 +19,15 @@ index c7819a0..3d8b95f 100644
  
    auto markPending = [&](bool restartTimer)
    {
-@@ -1778,6 +1781,9 @@ void CVideoPlayer::Prepare()
+@@ -1778,8 +1781,11 @@ void CVideoPlayer::Prepare()
    m_realtimeStreamResetPending = false;
    m_realtimeStreamResetLastTry = {};
    m_realtimeStreamResetPendingSince = {};
 +  m_realtimeQueuesFullSleepSince = {};
 +  m_realtimeQueuesFullLastSoftRecovery = {};
 +  m_realtimeQueuesFullSoftRecoveries = 0;
+   m_CurrentAudio.dispTime = 0;
+   m_CurrentVideo.dispTime = 0;
  
    IPlayerCallback *cb = &m_callback;
    CFileItem fileItem = m_item;
