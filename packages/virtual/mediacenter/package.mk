@@ -42,10 +42,6 @@ if [ "${MEDIACENTER}" = "kodi" ]; then
     PKG_DEPENDS_TARGET+=" intel-vaapi-driver media-driver"
   fi
 
-  if listcontains "${GRAPHIC_DRIVERS}" "(nvidia|nvidia-ng)"; then
-    PKG_DEPENDS_TARGET+=" nvidia-vaapi-driver"
-  fi
-
   # PVR TVLINK Client
   PKG_DEPENDS_TARGET+=" pvr.tvlink inputstream.ffmpegdirect"
 fi
