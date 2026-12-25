@@ -1,0 +1,124 @@
+From 379764810757b396a8a3a0267b0a338f93142c36 Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:05 +0000
+Subject: [PATCH 08/40] kodi-022-VideoPlayer-async-channel-switch
+
+
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+index 9e5f4e1..c01abb5 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -838,10 +838,25 @@ CVideoPlayer::~CVideoPlayer()
+ 
+ bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options)
+ {
+-  CLog::Log(LOGINFO, "VideoPlayer::OpenFile: {}", CURL::GetRedacted(file.GetPath()));
+-
+   if (IsRunning())
+   {
++    CLog::Log(LOGINFO, "VideoPlayer::OpenFile: requesting async switch to: {}",
++              CURL::GetRedacted(file.GetPath()));
++
++    m_pendingOpenFile = true;
++
++    // Wake the player thread up if it is blocked in demux/input I/O so the queued
++    // PLAYER_OPENFILE message can be handled immediately instead of waiting for the
++    // current source to time out on its own.
++    if (m_pDemuxer)
++      m_pDemuxer->Abort();
++
++    if (m_pSubtitleDemuxer)
++      m_pSubtitleDemuxer->Abort();
++
++    if (m_pInputStream)
++      m_pInputStream->Abort();
++
+     CDVDMsgOpenFile::FileParams params;
+     params.m_item = file;
+     params.m_options = options;
+@@ -851,6 +866,8 @@ bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options
+     return true;
+   }
+ 
++  CLog::Log(LOGINFO, "VideoPlayer::OpenFile: {}", CURL::GetRedacted(file.GetPath()));
++
+   m_item = file;
+   m_playerOptions = options;
+ 
+@@ -1653,6 +1670,9 @@ void CVideoPlayer::Prepare()
+ 
+   if (!OpenInputStream())
+   {
++    if (m_pendingOpenFile)
++      return;
++
+     m_bAbortRequest = true;
+     m_error = true;
+     return;
+@@ -1679,6 +1699,9 @@ void CVideoPlayer::Prepare()
+ 
+   if (!OpenDemuxStream())
+   {
++    if (m_pendingOpenFile)
++      return;
++
+     m_bAbortRequest = true;
+     m_error = true;
+     return;
+@@ -1860,6 +1883,9 @@ void CVideoPlayer::Process()
+     {
+       if (OpenInputStream() == false)
+       {
++        if (m_pendingOpenFile)
++          continue;
++
+         m_bAbortRequest = true;
+         break;
+       }
+@@ -1876,6 +1902,9 @@ void CVideoPlayer::Process()
+ 
+       if (OpenDemuxStream() == false)
+       {
++        if (m_pendingOpenFile)
++          continue;
++
+         m_bAbortRequest = true;
+         break;
+       }
+@@ -2020,6 +2049,12 @@ void CVideoPlayer::Process()
+ 
+     if (!pPacket)
+     {
++      if (m_pendingOpenFile)
++      {
++        CLog::Log(LOGDEBUG, "CVideoPlayer::Process: continuing with pending async open request");
++        continue;
++      }
++
+       // when paused, demuxer could be be returning empty
+       if (m_playSpeed == DVD_PLAYSPEED_PAUSE)
+       {
+@@ -3475,6 +3510,8 @@ void CVideoPlayer::HandleMessages()
+     {
+       CDVDMsgOpenFile& msg(*std::static_pointer_cast<CDVDMsgOpenFile>(pMsg));
+ 
++      m_pendingOpenFile = false;
++
+       IPlayerCallback *cb = &m_callback;
+       CFileItem fileItem(m_item);
+       UpdateFileItemStreamDetails(fileItem, UpdateStreamDetails::UPDATE_IF_FLAGGED);
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
+index 63fb4e3..12718dd 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.h
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
+@@ -589,6 +589,7 @@ protected:
+   bool m_bAbortRequest;
+   bool m_error;
+   bool m_bCloseRequest;
++  std::atomic<bool> m_pendingOpenFile{false};
+ 
+   ECacheState  m_caching;
+   XbmcThreads::EndTime<> m_cachingTimer;
+-- 
+2.47.3
+

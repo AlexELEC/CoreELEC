@@ -1,0 +1,103 @@
+From 019c98a2c18f0ac9001b88e239e27dd2df70709a Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:04 +0000
+Subject: [PATCH 06/40] kodi-020-add_options_for_curl
+
+
+diff --git a/xbmc/addons/kodi-dev-kit/include/kodi/c-api/filesystem.h b/xbmc/addons/kodi-dev-kit/include/kodi/c-api/filesystem.h
+index 24af163..6aa6b5e 100644
+--- a/xbmc/addons/kodi-dev-kit/include/kodi/c-api/filesystem.h
++++ b/xbmc/addons/kodi-dev-kit/include/kodi/c-api/filesystem.h
+@@ -129,6 +129,9 @@ extern "C"
+     /// | <b>`active-remote`</b>              | Set the "active-remote" header
+     /// | <b>`auth`</b>                       | Set the authentication method. Possible values: any, anysafe, digest, ntlm, basic
+     /// | <b>`connection-timeout`</b>         | Set the connection timeout in seconds
++    /// | <b>`data-timeout`</b>               | Set the maximum time the transfer is allowed to complete in seconds
++    /// | <b>`lowspeed-time`</b>              | It contains the time in number seconds that the transfer speed should be below the CURLOPT_LOW_SPEED_LIMIT (default 1 Byte/sec) for the library to consider it too slow and abort
++    /// | <b>`speed-limit`</b>                | Set low speed limit in bytes per second
+     /// | <b>`cookie`</b>                     | Set the "cookie" header
+     /// | <b>`customrequest`</b>              | Set a custom HTTP request like DELETE
+     /// | <b>`noshout`</b>                    | Set to true if kodi detects a stream as shoutcast by mistake.
+diff --git a/xbmc/filesystem/CurlFile.cpp b/xbmc/filesystem/CurlFile.cpp
+index 79481ef..8b5d2c5 100644
+--- a/xbmc/filesystem/CurlFile.cpp
++++ b/xbmc/filesystem/CurlFile.cpp
+@@ -479,8 +479,10 @@ CCurlFile::CCurlFile()
+   m_multisession  = true;
+   m_seekable = true;
+   m_connecttimeout = 0;
++  m_datatimeout = 0;
++  m_speedlimit = 1;
+   m_redirectlimit = 5;
+-  m_lowspeedtime = 0;
++  m_lowspeedtime = -1;
+   m_ftppasvip = false;
+   m_bufferSize = 32768;
+   m_postdataset = false;
+@@ -707,10 +709,13 @@ void CCurlFile::SetCommonOptions(CReadState* state, bool failOnError /* = true *
+   // set our timeouts, we abort connection after m_timeout, and reads after no data for m_timeout seconds
+   g_curlInterface.easy_setopt(h, CURLOPT_CONNECTTIMEOUT, m_connecttimeout);
+ 
++  // set maximum time the transfer is allowed to complete in seconds
++  g_curlInterface.easy_setopt(h, CURLOPT_TIMEOUT, m_datatimeout);
++
+   // We abort in case we transfer less than 1byte/second
+-  g_curlInterface.easy_setopt(h, CURLOPT_LOW_SPEED_LIMIT, 1);
++  g_curlInterface.easy_setopt(h, CURLOPT_LOW_SPEED_LIMIT, m_speedlimit);
+ 
+-  if (m_lowspeedtime == 0)
++  if (m_lowspeedtime < 0)
+     m_lowspeedtime = CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_curllowspeedtime;
+ 
+   // Set the lowspeed time very low as it seems Curl takes much longer to detect a lowspeed condition
+@@ -959,6 +964,12 @@ void CCurlFile::ParseAndCorrectUrl(CURL &url2)
+           m_cipherlist = value;
+         else if (name == "connection-timeout")
+           m_connecttimeout = strtol(value.c_str(), NULL, 10);
++        else if (name == "data-timeout")
++          m_datatimeout = strtol(value.c_str(), NULL, 10);
++        else if (name == "lowspeed-time")
++          m_lowspeedtime = strtol(value.c_str(), NULL, 10);
++        else if (name == "speed-limit")
++          m_speedlimit = strtol(value.c_str(), NULL, 10);
+         else if (name == "failonerror")
+           m_failOnError = value == "true";
+         else if (name == "redirect-limit")
+diff --git a/xbmc/filesystem/CurlFile.h b/xbmc/filesystem/CurlFile.h
+index 2bc40ed..0c3b3f7 100644
+--- a/xbmc/filesystem/CurlFile.h
++++ b/xbmc/filesystem/CurlFile.h
+@@ -71,6 +71,7 @@ namespace XFILE
+       void SetAcceptEncoding(const std::string& encoding) { m_acceptencoding = encoding; }
+       void SetAcceptCharset(const std::string& charset) { m_acceptCharset = charset; }
+       void SetTimeout(int connecttimeout) { m_connecttimeout = connecttimeout; }
++      void SetDataTimeout(int datatimeout) { m_datatimeout = datatimeout; }
+       void SetLowSpeedTime(int lowspeedtime) { m_lowspeedtime = lowspeedtime; }
+       void SetPostData(const std::string& postdata) { m_postdata = postdata; }
+       void SetReferer(const std::string& referer) { m_referer = referer; }
+@@ -180,6 +181,8 @@ namespace XFILE
+       std::string m_cipherlist;
+       bool m_ftppasvip;
+       int m_connecttimeout;
++      int m_datatimeout;
++      int m_speedlimit;
+       int m_redirectlimit;
+       int m_lowspeedtime;
+       bool m_opened;
+diff --git a/xbmc/filesystem/IFileTypes.h b/xbmc/filesystem/IFileTypes.h
+index ba0eec0..779324c 100644
+--- a/xbmc/filesystem/IFileTypes.h
++++ b/xbmc/filesystem/IFileTypes.h
+@@ -92,6 +92,9 @@ enum class CURLOptionType
+  * active-remote: Set the "active-remote" header
+  * auth: Set the authentication method. Possible values: any, anysafe, digest, ntlm, basic
+  * connection-timeout: Set the connection timeout in seconds
++ * data-timeout: Set maximum time the transfer is allowed to complete in seconds
++ * lowspeed-time: It contains the time in number seconds that the transfer speed should be below the CURLOPT_LOW_SPEED_LIMIT (default 1 Byte/sec) for the library to consider it too slow and abort
++ * speed-limit: Set low speed limit in bytes per second
+  * cookie: Set the "cookie" header
+  * customrequest: Set a custom HTTP request like DELETE
+  * noshout: Set to true if kodi detects a stream as shoutcast by mistake.
+-- 
+2.47.3
+
