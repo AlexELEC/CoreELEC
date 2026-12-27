@@ -1,11 +1,11 @@
-From 1cc92e39cf9b0241e4ab5a50738dbd8ec6db844a Mon Sep 17 00:00:00 2001
+From b3d1d0d567f20aacce7ceb57453492592333f439 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:04 +0000
-Subject: [PATCH 07/40] kodi-021-VideoPlayer-add_stream_reset
+Subject: [PATCH 07/41] kodi-021-VideoPlayer-add_stream_reset
 
 
 diff --git a/xbmc/addons/kodi-dev-kit/include/kodi/c-api/addon-instance/inputstream/demux_packet.h b/xbmc/addons/kodi-dev-kit/include/kodi/c-api/addon-instance/inputstream/demux_packet.h
-index 79686ab..d421b13 100644
+index 79686abc9b7b2380c1950eceefc50673faee4fc1..d421b135e787c1f2c7fa4573019630c682030289 100644
 --- a/xbmc/addons/kodi-dev-kit/include/kodi/c-api/addon-instance/inputstream/demux_packet.h
 +++ b/xbmc/addons/kodi-dev-kit/include/kodi/c-api/addon-instance/inputstream/demux_packet.h
 @@ -16,6 +16,7 @@
@@ -17,7 +17,7 @@ index 79686ab..d421b13 100644
  #ifdef __cplusplus
  extern "C"
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
-index 13b6bc2..bbff0b3 100644
+index 13b6bc24ce570ea47b4c136109f2f249e0028dbf..bbff0b3c72bc7e16a62a88429ec83a8ea27bed44 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
 @@ -358,8 +358,14 @@ DemuxPacket* CDVDDemuxClient::Read()
@@ -37,7 +37,7 @@ index 13b6bc2..bbff0b3 100644
    }
    else if (m_packet->iStreamId >= 0 && m_streams.contains(m_packet->iStreamId))
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
-index 795bf4e..00149e8 100644
+index e1b402ea7492e0457fba43ea78c09bd12e4748ce..7b66f18df8601e6d81369f4e2ba55b3fd156815c 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
 @@ -212,6 +212,9 @@ CDVDDemuxFFmpeg::CDVDDemuxFFmpeg() : CDVDDemux()
@@ -118,10 +118,10 @@ index 795bf4e..00149e8 100644
    // disable program management for those
    if (m_pSSIF && !m_pSSIF->IsBluRay())
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
-index d7a6439..81e7467 100644
+index 9642353512c90f9b8450e85ba9a89e715f895c70..2cd34407e22d44033cddcb86ece173fb08368583 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
-@@ -201,6 +201,11 @@ protected:
+@@ -202,6 +202,11 @@ protected:
    // What avformat_find_stream_info() established, kept across the transport stream re-open.
    std::map<int, ProbedStream> m_probedStreams;
  
@@ -134,7 +134,7 @@ index d7a6439..81e7467 100644
    bool m_checkTransportStream;
    int m_displayTime = 0;
 diff --git a/xbmc/cores/VideoPlayer/DVDInputStreams/InputStreamPVRBase.cpp b/xbmc/cores/VideoPlayer/DVDInputStreams/InputStreamPVRBase.cpp
-index fd15abd..be18579 100644
+index fd15abda77200bda0a0b3128e8e8f3e4e0ff8691..be18579f77948d7d7872ba5845a45960a864c890 100644
 --- a/xbmc/cores/VideoPlayer/DVDInputStreams/InputStreamPVRBase.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDInputStreams/InputStreamPVRBase.cpp
 @@ -169,7 +169,8 @@ DemuxPacket* CInputStreamPVRBase::ReadDemux()
@@ -148,7 +148,7 @@ index fd15abd..be18579 100644
      m_client->GetStreamProperties(m_StreamProps.get());
      UpdateStreamMap();
 diff --git a/xbmc/cores/VideoPlayer/Interface/DemuxPacket.h b/xbmc/cores/VideoPlayer/Interface/DemuxPacket.h
-index 932858b..6a1748b 100644
+index 932858bce84c4392dd2f5586904b9abf86b6fca8..6a1748b48db5dfa7fc18a528314c684cc4eb50ac 100644
 --- a/xbmc/cores/VideoPlayer/Interface/DemuxPacket.h
 +++ b/xbmc/cores/VideoPlayer/Interface/DemuxPacket.h
 @@ -13,6 +13,7 @@
@@ -160,7 +160,7 @@ index 932858b..6a1748b 100644
  #ifdef __cplusplus
  extern "C"
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index 322c2a5..9e5f4e1 100644
+index b7fdaf25327ec659471e6a11db57928ace69250d..a7703faedc65b8200d54f79f103ac4b52913a908 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 @@ -797,6 +797,7 @@ CVideoPlayer::CVideoPlayer(IPlayerCallback& callback)
@@ -171,7 +171,7 @@ index 322c2a5..9e5f4e1 100644
  
    const int tenthsSeconds = CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
        CSettings::SETTING_VIDEOPLAYER_QUEUETIMESIZE);
-@@ -1262,6 +1263,8 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
+@@ -1273,6 +1274,8 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
      SynchronizeDemuxer();
  }
  
@@ -180,7 +180,7 @@ index 322c2a5..9e5f4e1 100644
  bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
  {
  
-@@ -1279,7 +1282,7 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
+@@ -1290,7 +1293,7 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
        stream = m_pSubtitleDemuxer->GetStream(packet->demuxerId, packet->iStreamId);
        if (!stream)
        {
@@ -189,7 +189,7 @@ index 322c2a5..9e5f4e1 100644
                    __FUNCTION__);
          return false;
        }
-@@ -1302,6 +1305,7 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
+@@ -1313,6 +1316,7 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
      // stream changed, update and open defaults
      if (packet->iStreamId == DMX_SPECIALID_STREAMCHANGE)
      {
@@ -197,7 +197,7 @@ index 322c2a5..9e5f4e1 100644
        m_SelectionStreams.Clear(StreamType::NONE, STREAM_SOURCE_DEMUX);
        m_SelectionStreams.Update(m_pInputStream, m_pDemuxer.get());
        m_pDemuxer->GetPrograms(m_programs);
-@@ -1315,6 +1319,27 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
+@@ -1326,6 +1330,27 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
  
        return true;
      }
@@ -225,7 +225,7 @@ index 322c2a5..9e5f4e1 100644
  
      UpdateCorrection(packet, m_offset_pts);
  
-@@ -1326,6 +1351,32 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
+@@ -1337,6 +1362,32 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
        stream = m_pDemuxer->GetStream(packet->demuxerId, packet->iStreamId);
        if (!stream)
        {
@@ -258,7 +258,7 @@ index 322c2a5..9e5f4e1 100644
          CLog::Log(LOGERROR, "{} - Error demux packet doesn't belong to a valid stream",
                    __FUNCTION__);
          return false;
-@@ -1748,6 +1799,28 @@ void CVideoPlayer::Prepare()
+@@ -1765,6 +1816,28 @@ void CVideoPlayer::Prepare()
    UpdatePlayState(0);
  
    SetCaching(CACHESTATE_FLUSH);
@@ -287,7 +287,7 @@ index 322c2a5..9e5f4e1 100644
  }
  
  void CVideoPlayer::Process()
-@@ -4723,7 +4796,7 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
+@@ -4788,7 +4861,7 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
    if (m_bStop)
      return false;
  
@@ -297,10 +297,10 @@ index 322c2a5..9e5f4e1 100644
    if(STREAM_SOURCE_MASK(source) == STREAM_SOURCE_DEMUX_SUB)
    {
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
-index e691f6e..63fb4e3 100644
+index 6480e4e9d7cf8a720d8a5dd4c202ac110de0fce7..74c09946284492413834c90006f3e03cabb7d96c 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
-@@ -700,6 +700,8 @@ protected:
+@@ -709,6 +709,8 @@ protected:
    bool m_HasVideo;
    bool m_HasAudio;
  
@@ -309,6 +309,3 @@ index e691f6e..63fb4e3 100644
    bool m_updateStreamDetails{false};
  
    std::atomic<bool> m_displayLost;
--- 
-2.47.3
-

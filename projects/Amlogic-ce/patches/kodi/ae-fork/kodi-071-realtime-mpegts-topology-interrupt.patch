@@ -1,11 +1,11 @@
-From 306f43caec463cec618dcd420e5fd50af52638ca Mon Sep 17 00:00:00 2001
+From cbf0966fc5d688460d38bf0449011fda3ec84735 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:10 +0000
-Subject: [PATCH 36/40] kodi-071-realtime-mpegts-topology-interrupt
+Subject: [PATCH 36/41] kodi-071-realtime-mpegts-topology-interrupt
 
 
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
-index 5c418ab..0d0340f 100644
+index 7115ccc024e3d65c58a19eba8b3273bd94bfbd23..8000b1e7337f5edc51090ce4cf6c4152f125578f 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
 @@ -153,9 +153,15 @@ CDemuxParserFFmpeg::~CDemuxParserFFmpeg()
@@ -235,7 +235,7 @@ index 5c418ab..0d0340f 100644
  {
    // The built-in demuxer can also be reopened before a PVR MPEG-TS
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
-index 81e7467..e933da7 100644
+index 2cd34407e22d44033cddcb86ece173fb08368583..6af582221641522119e0977edc0f398663e20b74 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
 @@ -13,6 +13,7 @@
@@ -246,7 +246,7 @@ index 81e7467..e933da7 100644
  #include <map>
  #include <memory>
  #include <vector>
-@@ -117,6 +118,7 @@ public:
+@@ -118,6 +119,7 @@ public:
    bool IsStreaming() const override;
  
    bool Aborted();
@@ -254,7 +254,7 @@ index 81e7467..e933da7 100644
  
    AVFormatContext* m_pFormatContext;
    std::shared_ptr<CDVDInputStream> m_pInput;
-@@ -146,6 +148,7 @@ protected:
+@@ -147,6 +149,7 @@ protected:
    void ConvertBlurayTimestamps(DemuxPacket* packet, const AVStream* stream);
  #endif
    bool IsProgramChange();
@@ -262,7 +262,7 @@ index 81e7467..e933da7 100644
    unsigned int HLSSelectProgram();
  
    std::string GetStereoModeFromMetadata(AVDictionary* pMetadata);
-@@ -206,6 +209,16 @@ protected:
+@@ -207,6 +210,16 @@ protected:
    unsigned int m_oldStreams;
    unsigned int m_oldProgCount;
  
@@ -279,6 +279,3 @@ index 81e7467..e933da7 100644
    bool m_streaminfo;
    bool m_checkTransportStream;
    int m_displayTime = 0;
--- 
-2.47.3
-

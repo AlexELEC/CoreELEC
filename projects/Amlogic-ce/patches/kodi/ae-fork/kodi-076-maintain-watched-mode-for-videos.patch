@@ -1,5 +1,11 @@
+From b177fc276a02c2eb401c330756872d4d3865551f Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Sun, 27 Dec 2026 00:00:00 +0200
+Subject: [PATCH 41/41] kodi-076-maintain-watched-mode-for-videos
+
+
 diff --git a/xbmc/settings/MediaSettings.cpp b/xbmc/settings/MediaSettings.cpp
-index 25fe6f5..324c6c5 100644
+index 25fe6f57ee149b6a160d69e3bda505bceec5c27a..324c6c52fb2f63a29a32b8f27e61c35952c97426 100644
 --- a/xbmc/settings/MediaSettings.cpp
 +++ b/xbmc/settings/MediaSettings.cpp
 @@ -159,6 +159,8 @@ bool CMediaSettings::Load(const TiXmlNode *settings)
@@ -21,7 +27,7 @@ index 25fe6f5..324c6c5 100644
                     static_cast<int>(m_watchedModes.find("movies")->second));
    XMLUtils::SetInt(pNode, "watchmodetvshows",
 diff --git a/xbmc/settings/MediaSettings.h b/xbmc/settings/MediaSettings.h
-index 65f8f66..e0abbde 100644
+index 65f8f6639fa1edcea0fe64e57c411495df8b6c40..e0abbdee9f1b234067209180be14ac98c97f1483 100644
 --- a/xbmc/settings/MediaSettings.h
 +++ b/xbmc/settings/MediaSettings.h
 @@ -124,6 +124,7 @@ private:

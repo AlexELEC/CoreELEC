@@ -1,14 +1,14 @@
-From 97424b7052b24a9770b14f765af38925c6e87037 Mon Sep 17 00:00:00 2001
+From 8a4d74b534d22169d112d94c6671cdf3e9cbfdbd Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:10 +0000
-Subject: [PATCH 39/40] kodi-074-realtime-pvr-post-reset-nopts-audio
+Subject: [PATCH 39/41] kodi-074-realtime-pvr-post-reset-nopts-audio
 
 
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index b8a02e4..bed6676 100644
+index 0f6652f33635b0c21ac2137b841dcb302c8882fc..0596c649b4311594dfb93d4c50fb685df634ca53 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -3156,22 +3156,23 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3188,22 +3188,23 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
    const bool realtimeVideoPostResetCodec =
        m_CurrentVideo.hint.codec == AV_CODEC_ID_H264 ||
        (m_realtimeExpectVideoStream && m_CurrentVideo.hint.codec == AV_CODEC_ID_HEVC);
@@ -40,7 +40,7 @@ index b8a02e4..bed6676 100644
      const auto now = std::chrono::steady_clock::now();
      auto logDrop = [&](const char* reason)
      {
-@@ -3190,13 +3191,8 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3222,13 +3223,8 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
        }
      };
  
@@ -56,7 +56,7 @@ index b8a02e4..bed6676 100644
      if (m_realtimeVideoPostResetGate && !m_realtimeVideoPostResetVideoSeen)
      {
        logDrop("waiting for first valid video timestamp");
-@@ -3206,9 +3202,15 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3238,9 +3234,15 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
  
      if (m_realtimeVideoPostResetGate && !m_realtimeVideoPostResetAudioReady)
      {
@@ -75,7 +75,7 @@ index b8a02e4..bed6676 100644
        if (!m_realtimeVideoPostResetVideoSeen ||
            !IsValidRealtimeTimestamp(m_realtimeVideoPostResetVideoDts))
        {
-@@ -3231,6 +3233,8 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3263,6 +3265,8 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
        m_realtimeVideoPostResetGate = false;
      }
  
@@ -84,7 +84,7 @@ index b8a02e4..bed6676 100644
      if (m_realtimeVideoPostResetAudioCorrectionValid)
        UpdateCorrection(pPacket, m_realtimeVideoPostResetAudioCorrection);
    }
-@@ -3276,9 +3280,12 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3309,9 +3313,12 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
            ? IsRealtimePVRStream(m_pInputStream, m_item)
            : m_pInputStream && m_pInputStream->IsRealtime() && m_realtimeExpectVideoStream &&
                  m_CurrentVideo.hint.codec == AV_CODEC_ID_HEVC;
@@ -98,6 +98,3 @@ index b8a02e4..bed6676 100644
    {
      // Normalize malformed/missing timestamp sentinels before generic continuity
      // and timestamp tracking sees this packet, just as in the audio path below.
--- 
-2.47.3
-

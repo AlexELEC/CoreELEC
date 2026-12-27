@@ -1,11 +1,11 @@
-From 46ed68e26ffa9e150f465242548291d44258d413 Mon Sep 17 00:00:00 2001
+From 2815aa141fc3464ebc6f5a999e48a0288e9fc7e7 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:10 +0000
-Subject: [PATCH 37/40] kodi-072-streamreset-forced-parser-reset_after_PR30029
+Subject: [PATCH 37/41] kodi-072-streamreset-forced-parser-reset_after_PR30029
 
 
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
-index d9f44b6..5172ef7 100644
+index d9f44b69207d0f492b2a1e0b11e444d5b1cba2d6..5172ef745e813088aa93b7c9c856d35ba9647e70 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
 @@ -642,14 +642,13 @@ DemuxPacket* CDVDDemuxClient::Read()
@@ -70,7 +70,7 @@ index d9f44b6..5172ef7 100644
  }
  
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.h
-index 7f11ce8..0b6c709 100644
+index 7f11ce86e44ba0eb6700c0d33e81eeb7fefbf819..0b6c709e6d32b61879c72b20a34a02b07cef714e 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.h
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.h
 @@ -59,8 +59,11 @@ public:
@@ -87,6 +87,3 @@ index 7f11ce8..0b6c709 100644
    bool ParsePacket(DemuxPacket* pPacket);
    void DisposeStreams();
    void ClearDeferredStreamResetPackets();
--- 
-2.47.3
-

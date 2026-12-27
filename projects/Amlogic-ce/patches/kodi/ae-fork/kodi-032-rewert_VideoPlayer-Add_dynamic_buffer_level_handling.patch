@@ -1,12 +1,12 @@
-From fa08a5c5b6dd6e88aa47a0f58b25800e2cff663c Mon Sep 17 00:00:00 2001
+From 4f5d9717447969200fd3024213786652d6d9829b Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:06 +0000
-Subject: [PATCH 11/40] 
+Subject: [PATCH 11/41] 
  kodi-032-rewert_VideoPlayer-Add_dynamic_buffer_level_handling
 
 
 diff --git a/system/settings/settings.xml b/system/settings/settings.xml
-index c480e8b..6edb4ad 100644
+index c480e8bad2ded6d54afa0e533f0801e53b7f4e61..6edb4ad15181f70f15e243de51889f5634aeb2f6 100755
 --- a/system/settings/settings.xml
 +++ b/system/settings/settings.xml
 @@ -1066,6 +1066,26 @@
@@ -37,7 +37,7 @@ index c480e8b..6edb4ad 100644
    <section id="media" label="14211" help="38101">
      <category id="library" label="14202" help="39004">
 diff --git a/xbmc/cores/VideoPlayer/IVideoPlayer.h b/xbmc/cores/VideoPlayer/IVideoPlayer.h
-index 12a3ff8..c202b7c 100644
+index b6963d65e0e4c839a7125925893607819c524627..dbcf22057ccac61d606ac403bd4f57ad5e6b53da 100644
 --- a/xbmc/cores/VideoPlayer/IVideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/IVideoPlayer.h
 @@ -21,15 +21,6 @@
@@ -58,7 +58,7 @@ index 12a3ff8..c202b7c 100644
  class CProcessInfo;
 @@ -115,9 +106,6 @@ public:
    virtual void SetSpeed(int iSpeed) = 0;
-   virtual bool IsEOS() { return false; };
+   virtual bool IsDraining() const { return false; }
    virtual bool SupportsExtention() const = 0;
 -  virtual int  GetDataLevel() const = 0;
 -  virtual void SetMaxDataSize(int iMaxDataSize) {}
@@ -76,7 +76,7 @@ index 12a3ff8..c202b7c 100644
 -  virtual int GetMaxDataSize() const = 0;
  };
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index c01abb5..8b6f2ad 100644
+index 90b071de271347470c9fa001990b9b3ef559fbe8..eff84b0a39b4deb7d94a8ecc2afa30587e41718e 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 @@ -58,7 +58,6 @@
@@ -87,7 +87,7 @@ index c01abb5..8b6f2ad 100644
  #include "utils/URIUtils.h"
  #include "utils/Variant.h"
  #include "utils/log.h"
-@@ -1410,129 +1409,6 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
+@@ -1421,129 +1420,6 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
    return false;
  }
  
@@ -217,7 +217,7 @@ index c01abb5..8b6f2ad 100644
  bool CVideoPlayer::IsValidStream(const CCurrentStream& stream)
  {
    if(stream.id<0)
-@@ -1927,8 +1803,6 @@ void CVideoPlayer::Process()
+@@ -1944,8 +1820,6 @@ void CVideoPlayer::Process()
      // update player state
      UpdatePlayState(200);
  
@@ -227,10 +227,10 @@ index c01abb5..8b6f2ad 100644
      m_VideoPlayerSubtitle->Process(m_clock.GetClock() + m_State.time_offset - m_VideoPlayerVideo->GetSubtitleDelay(), m_State.time_offset);
  
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
-index 12718dd..7370070 100644
+index a1c95ea4d9d92adc2b4f78516d44ceb0f4595917..1ab92b2f17a269ff3dc19d0f576b6d962657ba5a 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
-@@ -518,7 +518,6 @@ protected:
+@@ -519,7 +519,6 @@ protected:
    void SendPlayerMessage(std::shared_ptr<CDVDMsg> pMsg, unsigned int target);
  
    bool ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream);
@@ -239,7 +239,7 @@ index 12718dd..7370070 100644
    bool IsBetterStream(const CCurrentStream& current, CDemuxStream* stream);
    void CheckBetterStream(CCurrentStream& current, CDemuxStream* stream);
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayerAudio.cpp b/xbmc/cores/VideoPlayer/VideoPlayerAudio.cpp
-index 17a7fdd..32b89c1 100644
+index bae8cf8e1fde1131b6085f508842eb83e6a05505..f5bb75a839a6b5ddabdd38ca7f40fb6119f175da 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayerAudio.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayerAudio.cpp
 @@ -64,8 +64,8 @@ CVideoPlayerAudio::CVideoPlayerAudio(CDVDClock* pClock,
@@ -253,7 +253,7 @@ index 17a7fdd..32b89c1 100644
    m_messageQueue.SetMaxTimeSize(messageQueueTimeSize);
  
    m_disconAdjustTimeMs = processInfo.GetMaxPassthroughOffSyncDuration();
-@@ -206,9 +206,7 @@ void CVideoPlayerAudio::OnStartup()
+@@ -207,9 +207,7 @@ void CVideoPlayerAudio::OnStartup()
  void CVideoPlayerAudio::UpdatePlayerInfo()
  {
    std::ostringstream s;
@@ -265,7 +265,7 @@ index 17a7fdd..32b89c1 100644
    s << "s, Kb/s:" << std::fixed << std::setprecision(2) << m_audioStats.GetBitrate() / 1024.0;
    s << ", ac:"   << m_processInfo.GetAudioDecoderName().c_str();
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayerAudio.h b/xbmc/cores/VideoPlayer/VideoPlayerAudio.h
-index d424ebc..e0309f2 100644
+index 95f74087a2bc146690dedef6c60466ec8f775a06..7dd090ada37e985f6bd543ccce836fdeba08031e 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayerAudio.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayerAudio.h
 @@ -68,10 +68,6 @@ public:
@@ -280,10 +280,10 @@ index d424ebc..e0309f2 100644
  
    void OnStartup() override;
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
-index 1d4f89f..65f995b 100644
+index fb46107c50080e07eaad2fa07a83b41320132b4c..91aed424ec3144cc78e10f146d5ac9d792a45f6a 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
-@@ -72,8 +72,10 @@ CVideoPlayerVideo::CVideoPlayerVideo(CDVDClock* pClock,
+@@ -73,8 +73,10 @@ CVideoPlayerVideo::CVideoPlayerVideo(CDVDClock* pClock,
    m_iDroppedRequest = 0;
    m_fForcedAspectRatio = 0;
  
@@ -296,7 +296,7 @@ index 1d4f89f..65f995b 100644
    m_messageQueue.SetMaxTimeSize(messageQueueTimeSize);
  
    m_iDroppedFrames = 0;
-@@ -1137,8 +1139,7 @@ std::string CVideoPlayerVideo::GetPlayerInfo()
+@@ -1172,8 +1174,7 @@ std::string CVideoPlayerVideo::GetPlayerInfo()
    s << "vq:" << std::setw(2) << std::min(99, m_messageQueue.GetLevel()) << "% (" << std::setw(2) << std::min(99, m_messageQueue.GetLevel(true));
    if (m_pVideoCodec && m_processInfo.IsVideoHwDecoder())
      s << "%/" << std::setw(2) << std::min(99, m_pVideoCodec->GetDataLevel());
@@ -307,10 +307,10 @@ index 1d4f89f..65f995b 100644
      << static_cast<double>(GetVideoBitrate()) / (1024.0 * 1024.0);
    s << ", dc:"   << m_processInfo.GetVideoDecoderName().c_str();
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayerVideo.h b/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
-index 90cf16b..fbde07a 100644
+index d1b99756a7cd009368c430f57ef61543c3821603..4e84f52b91dfe729a6fcbe4f9fe0a8ef73977325 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
-@@ -75,10 +75,6 @@ public:
+@@ -76,10 +76,6 @@ public:
    void SetSpeed(int iSpeed) override;
    bool SupportsExtention() const override { return m_pVideoCodec && m_pVideoCodec->SupportsExtention(); }
  
@@ -321,6 +321,3 @@ index 90cf16b..fbde07a 100644
    // classes
    CDVDOverlayContainer* m_pOverlayContainer;
    CDVDClock* m_pClock;
--- 
-2.47.3
-

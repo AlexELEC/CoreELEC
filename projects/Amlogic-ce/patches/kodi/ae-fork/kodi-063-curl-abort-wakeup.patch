@@ -1,11 +1,11 @@
-From bba531d0e6c1cda3db4f9b616fb394eb69f4cfeb Mon Sep 17 00:00:00 2001
+From 3e7d182b00f4650ad4c6fb930d3c337e87e28a89 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:09 +0000
-Subject: [PATCH 33/40] kodi-063-curl-abort-wakeup
+Subject: [PATCH 33/41] kodi-063-curl-abort-wakeup
 
 
 diff --git a/xbmc/addons/interfaces/Filesystem.cpp b/xbmc/addons/interfaces/Filesystem.cpp
-index 4bf0cf0..fa65c25 100644
+index 4bf0cf040019f6267cac8dbd61273fe4f0dcadda..fa65c254c7d8620ec727ff2cf41b372692af2dfc 100644
 --- a/xbmc/addons/interfaces/Filesystem.cpp
 +++ b/xbmc/addons/interfaces/Filesystem.cpp
 @@ -118,6 +118,7 @@ void Interface_Filesystem::Init(AddonGlobalInterface* addonInterface)
@@ -36,7 +36,7 @@ index 4bf0cf0..fa65c25 100644
  {
    const auto* addon = static_cast<const CAddonDll*>(kodiBase);
 diff --git a/xbmc/addons/interfaces/Filesystem.h b/xbmc/addons/interfaces/Filesystem.h
-index 55e90ce..a30dd95 100644
+index 55e90ce95febdf7f3909410d502388a39c2483ef..a30dd95100eb5b971494c450faf99d4f6928bcb3 100644
 --- a/xbmc/addons/interfaces/Filesystem.h
 +++ b/xbmc/addons/interfaces/Filesystem.h
 @@ -109,6 +109,7 @@ struct Interface_Filesystem
@@ -48,7 +48,7 @@ index 55e90ce..a30dd95 100644
    static bool io_control_get_seek_possible(void* kodiBase, void* file);
    static bool io_control_get_cache_status(void* kodiBase,
 diff --git a/xbmc/addons/kodi-dev-kit/include/kodi/Filesystem.h b/xbmc/addons/kodi-dev-kit/include/kodi/Filesystem.h
-index 9bbcdbf..5f217a6 100644
+index 9bbcdbf65838b5a66c06f487c08c40182ee4b334..5f217a6e58e6c95838acfb5e648eb3c275f5dc7d 100644
 --- a/xbmc/addons/kodi-dev-kit/include/kodi/Filesystem.h
 +++ b/xbmc/addons/kodi-dev-kit/include/kodi/Filesystem.h
 @@ -1932,6 +1932,15 @@ public:
@@ -68,7 +68,7 @@ index 9bbcdbf..5f217a6 100644
  
    //==========================================================================
 diff --git a/xbmc/addons/kodi-dev-kit/include/kodi/addon-instance/Inputstream.h b/xbmc/addons/kodi-dev-kit/include/kodi/addon-instance/Inputstream.h
-index 7f804d0..c669ce5 100644
+index 7f804d02d73b54792623aa50da4eb7627dafc93f..c669ce597a19928db5fbebf968edaa5f861dce3b 100644
 --- a/xbmc/addons/kodi-dev-kit/include/kodi/addon-instance/Inputstream.h
 +++ b/xbmc/addons/kodi-dev-kit/include/kodi/addon-instance/Inputstream.h
 @@ -1359,6 +1359,12 @@ public:
@@ -105,7 +105,7 @@ index 7f804d0..c669ce5 100644
                                             INPUTSTREAM_CAPABILITIES* capabilities)
    {
 diff --git a/xbmc/addons/kodi-dev-kit/include/kodi/c-api/addon-instance/inputstream.h b/xbmc/addons/kodi-dev-kit/include/kodi/c-api/addon-instance/inputstream.h
-index f00f60c..b5d8a62 100644
+index f00f60c50761862572f44f319c64b1b9d18ba793..b5d8a62b0930a7edadecd04484e0acf388ba5edb 100644
 --- a/xbmc/addons/kodi-dev-kit/include/kodi/c-api/addon-instance/inputstream.h
 +++ b/xbmc/addons/kodi-dev-kit/include/kodi/c-api/addon-instance/inputstream.h
 @@ -729,6 +729,7 @@ extern "C"
@@ -117,7 +117,7 @@ index f00f60c..b5d8a62 100644
  
    typedef struct AddonInstance_InputStream /* internal */
 diff --git a/xbmc/addons/kodi-dev-kit/include/kodi/c-api/filesystem.h b/xbmc/addons/kodi-dev-kit/include/kodi/c-api/filesystem.h
-index 6aa6b5e..018a0b3 100644
+index 6aa6b5e1ad8bec8db35192bec920e1265296b2e3..018a0b308a51ac0463d02efb70f889014df3a88c 100644
 --- a/xbmc/addons/kodi-dev-kit/include/kodi/c-api/filesystem.h
 +++ b/xbmc/addons/kodi-dev-kit/include/kodi/c-api/filesystem.h
 @@ -324,6 +324,7 @@ extern "C"
@@ -129,7 +129,7 @@ index 6aa6b5e..018a0b3 100644
  
    //}}}
 diff --git a/xbmc/cores/VideoPlayer/DVDInputStreams/DVDInputStreamFile.cpp b/xbmc/cores/VideoPlayer/DVDInputStreams/DVDInputStreamFile.cpp
-index a129064..1fe0fe2 100644
+index a129064892b5eb255675f2e22b86e16bcd7d3afd..1fe0fe2911762180cae934fb229119577bed35b5 100644
 --- a/xbmc/cores/VideoPlayer/DVDInputStreams/DVDInputStreamFile.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDInputStreams/DVDInputStreamFile.cpp
 @@ -89,6 +89,12 @@ void CDVDInputStreamFile::Close()
@@ -146,7 +146,7 @@ index a129064..1fe0fe2 100644
  {
    if(!m_pFile) return -1;
 diff --git a/xbmc/cores/VideoPlayer/DVDInputStreams/DVDInputStreamFile.h b/xbmc/cores/VideoPlayer/DVDInputStreams/DVDInputStreamFile.h
-index fc6d3ab..55a8a58 100644
+index fc6d3abf3bab00911017cb725926516958e43730..55a8a5884595529de093b92c5b943549c3e7fad1 100644
 --- a/xbmc/cores/VideoPlayer/DVDInputStreams/DVDInputStreamFile.h
 +++ b/xbmc/cores/VideoPlayer/DVDInputStreams/DVDInputStreamFile.h
 @@ -17,6 +17,7 @@ public:
@@ -158,7 +158,7 @@ index fc6d3ab..55a8a58 100644
    int64_t Seek(int64_t offset, int whence) override;
    bool IsEOF() override;
 diff --git a/xbmc/cores/VideoPlayer/DVDInputStreams/InputStreamAddon.cpp b/xbmc/cores/VideoPlayer/DVDInputStreams/InputStreamAddon.cpp
-index 26b7053..ad28da9 100644
+index 26b7053e984c8eaf3c05047144a8caa573a59f95..ad28da9800b94ce88bbe07d4d750228eb7210dd2 100644
 --- a/xbmc/cores/VideoPlayer/DVDInputStreams/InputStreamAddon.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDInputStreams/InputStreamAddon.cpp
 @@ -204,6 +204,12 @@ bool CInputStreamAddon::Open()
@@ -175,7 +175,7 @@ index 26b7053..ad28da9 100644
  {
    if (m_ifc.inputstream->toAddon->close)
 diff --git a/xbmc/cores/VideoPlayer/DVDInputStreams/InputStreamAddon.h b/xbmc/cores/VideoPlayer/DVDInputStreams/InputStreamAddon.h
-index 2f1990c..bf1f363 100644
+index 2f1990c8b0dce120a2ea13ea42acbc2389d4d1f7..bf1f363bf650e547146643c9bdfe1952e8b71475 100644
 --- a/xbmc/cores/VideoPlayer/DVDInputStreams/InputStreamAddon.h
 +++ b/xbmc/cores/VideoPlayer/DVDInputStreams/InputStreamAddon.h
 @@ -54,6 +54,7 @@ public:
@@ -187,7 +187,7 @@ index 2f1990c..bf1f363 100644
    int64_t Seek(int64_t offset, int whence) override;
    int64_t GetLength() override;
 diff --git a/xbmc/filesystem/CurlFile.cpp b/xbmc/filesystem/CurlFile.cpp
-index 8b5d2c5..585f58e 100644
+index 8b5d2c565d5f0c83dd718da6e9d179887444485b..585f58e6d7a5cae3e920ecb3a239d43acdff5b2c 100644
 --- a/xbmc/filesystem/CurlFile.cpp
 +++ b/xbmc/filesystem/CurlFile.cpp
 @@ -1111,9 +1111,16 @@ bool CCurlFile::IsInternet()
@@ -298,7 +298,7 @@ index 8b5d2c5..585f58e 100644
        break;
        case CURLM_CALL_MULTI_PERFORM:
 diff --git a/xbmc/filesystem/CurlFile.h b/xbmc/filesystem/CurlFile.h
-index 0c3b3f7..0993241 100644
+index 0c3b3f7c96f36b6de7f981ec56f79c17c05cbd6a..0993241e6ebfa8f5e77e6c47f6e6a1f3a6468c2f 100644
 --- a/xbmc/filesystem/CurlFile.h
 +++ b/xbmc/filesystem/CurlFile.h
 @@ -12,6 +12,7 @@
@@ -327,7 +327,7 @@ index 0c3b3f7..0993241 100644
            int64_t m_filePos;
            bool m_bFirstLoop;
 diff --git a/xbmc/filesystem/DllLibCurl.cpp b/xbmc/filesystem/DllLibCurl.cpp
-index b9a7a65..35e72b9 100644
+index b9a7a653bd3e7ddac16c7e4c6dec86a4efe80435..35e72b99cedba7c4c236cd553fab20a3eb3fece8 100644
 --- a/xbmc/filesystem/DllLibCurl.cpp
 +++ b/xbmc/filesystem/DllLibCurl.cpp
 @@ -87,6 +87,16 @@ CURLMcode DllLibCurl::multi_timeout(CURLM* multi_handle, long* timeout)
@@ -348,7 +348,7 @@ index b9a7a65..35e72b9 100644
  {
    return curl_multi_info_read(multi_handle, msgs_in_queue);
 diff --git a/xbmc/filesystem/DllLibCurl.h b/xbmc/filesystem/DllLibCurl.h
-index 760f28d..1cf9966 100644
+index 760f28defbe4681a8d51e2033f830b5e5b987360..1cf9966e433f6031ff81067feace108e551e246a 100644
 --- a/xbmc/filesystem/DllLibCurl.h
 +++ b/xbmc/filesystem/DllLibCurl.h
 @@ -57,6 +57,8 @@ public:
@@ -361,7 +361,7 @@ index 760f28d..1cf9966 100644
    CURLMcode multi_cleanup(CURLM* handle);
    curl_slist* slist_append(curl_slist* list, const char* to_append);
 diff --git a/xbmc/filesystem/File.cpp b/xbmc/filesystem/File.cpp
-index 8cd4426..45593b0 100644
+index 8cd4426e2c86c0207a267eb70cf7ca413e3276a9..45593b01cc902cce6ffd8057f6e5fcc4f0251622 100644
 --- a/xbmc/filesystem/File.cpp
 +++ b/xbmc/filesystem/File.cpp
 @@ -666,6 +666,18 @@ ssize_t CFile::Read(void *lpBuf, size_t uiBufSize)
@@ -384,7 +384,7 @@ index 8cd4426..45593b0 100644
  void CFile::Close()
  {
 diff --git a/xbmc/filesystem/File.h b/xbmc/filesystem/File.h
-index b92f678..257765f 100644
+index b92f678c006cf6818a13f1dae75b8a85f54679f0..257765f5a66e7ba6e39cf00d943eb22ee4c5ff83 100644
 --- a/xbmc/filesystem/File.h
 +++ b/xbmc/filesystem/File.h
 @@ -72,6 +72,7 @@ public:
@@ -396,7 +396,7 @@ index b92f678..257765f 100644
    /*!
     * \brief String reading by line
 diff --git a/xbmc/filesystem/FileCache.cpp b/xbmc/filesystem/FileCache.cpp
-index 8e2d8bb..3f2a31a 100644
+index 8e2d8bb74a084e887a19de38ae8cdf101d91cb9c..3f2a31a8c737ee01a52acabb8cc436f2d53fb799 100644
 --- a/xbmc/filesystem/FileCache.cpp
 +++ b/xbmc/filesystem/FileCache.cpp
 @@ -787,6 +787,22 @@ int64_t CFileCache::Seek(int64_t iFilePosition, int iWhence)
@@ -423,7 +423,7 @@ index 8e2d8bb..3f2a31a 100644
  {
    StopThread();
 diff --git a/xbmc/filesystem/FileCache.h b/xbmc/filesystem/FileCache.h
-index 191c34a..5bc4583 100644
+index 191c34ae8ed3b85e8ece607e8081b4d99b27ee26..5bc45831262997f75af52f7ea27471b1c06c8b70 100644
 --- a/xbmc/filesystem/FileCache.h
 +++ b/xbmc/filesystem/FileCache.h
 @@ -63,6 +63,7 @@ public:
@@ -435,7 +435,7 @@ index 191c34a..5bc4583 100644
      int Stat(const CURL& url, struct __stat64* buffer) override;
  
 diff --git a/xbmc/filesystem/IFile.h b/xbmc/filesystem/IFile.h
-index 3925fff..2999ea7 100644
+index 3925fff54df10af907ae0769842ce1915427dffb..2999ea73561b45ab8ef74c1a376c4e71c9c386fc 100644
 --- a/xbmc/filesystem/IFile.h
 +++ b/xbmc/filesystem/IFile.h
 @@ -117,6 +117,7 @@ public:
@@ -446,6 +446,3 @@ index 3925fff..2999ea7 100644
    virtual int64_t GetPosition() = 0;
    virtual int64_t GetLength() = 0;
    virtual void Flush() { }
--- 
-2.47.3
-

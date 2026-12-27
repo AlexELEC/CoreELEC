@@ -1,15 +1,15 @@
-From 6c4af4ce00fe4bcd126e266d7b960b48f2d49cf5 Mon Sep 17 00:00:00 2001
+From 5f83382de4e4451ecab4665f966488f8d6f6002e Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:06 +0000
-Subject: [PATCH 13/40] 
+Subject: [PATCH 13/41] 
  kodi-043-realtime-queues-full-soft-recovery-stable-reset
 
 
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index c7819a0..3d8b95f 100644
+index fda95f8a4202b57b4938ac9573db1f3ded44ef04..f1129ce77a2883ef37ea5ecfb7839a25ff96e69f 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1314,6 +1314,9 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1325,6 +1325,9 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
    const bool wasPending = m_realtimeStreamResetPending;
    const bool wasRealtimePlaybackStarted = realtime && m_State.streamsReady;
    m_realtimeStreamResetLastTry = now;
@@ -19,7 +19,7 @@ index c7819a0..3d8b95f 100644
  
    auto markPending = [&](bool restartTimer)
    {
-@@ -1778,8 +1781,11 @@ void CVideoPlayer::Prepare()
+@@ -1793,6 +1796,9 @@ void CVideoPlayer::Prepare()
    m_realtimeStreamResetPending = false;
    m_realtimeStreamResetLastTry = {};
    m_realtimeStreamResetPendingSince = {};
@@ -29,9 +29,7 @@ index c7819a0..3d8b95f 100644
    m_CurrentAudio.dispTime = 0;
    m_CurrentVideo.dispTime = 0;
  
-   IPlayerCallback *cb = &m_callback;
-   CFileItem fileItem = m_item;
-@@ -2205,10 +2211,89 @@ void CVideoPlayer::Process()
+@@ -2222,10 +2228,89 @@ void CVideoPlayer::Process()
      // If the main demuxer must wait for full A/V queues, keep feeding the external
      // subtitle demuxer. Recheck the same queue policy on every iteration so realtime
      // demux reading resumes as soon as the 042 policy allows it.
@@ -126,10 +124,10 @@ index c7819a0..3d8b95f 100644
        if (m_playSpeed == DVD_PLAYSPEED_PAUSE &&
            m_demuxerSpeed != DVD_PLAYSPEED_PAUSE)
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
-index f4dcbd5..053dd3c 100644
+index e242b80efc704880eb50a6acb513fa37af4ff3ba..16ce832e391171f09b4709b86ae185b8ef3b7735 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
-@@ -707,6 +707,9 @@ protected:
+@@ -716,6 +716,9 @@ protected:
    std::chrono::steady_clock::time_point m_realtimeStreamTransitionReadUntil{};
    std::chrono::steady_clock::time_point m_realtimeStreamResetLastTry{};
    std::chrono::steady_clock::time_point m_realtimeStreamResetPendingSince{};
@@ -139,6 +137,3 @@ index f4dcbd5..053dd3c 100644
    bool m_realtimeStreamResetPending{false};
    bool m_realtimeBufferMaxHoldLogged{false};
    bool m_realtimeFailedStreamChangeLogged{false};
--- 
-2.47.3
-

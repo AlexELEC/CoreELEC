@@ -1,11 +1,11 @@
-From 8f5e46906c7d0a08207d0763f6de1b14381555db Mon Sep 17 00:00:00 2001
+From 94ad86ca6d39a5ebd76549fa8466f423a86aa398 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:08 +0000
-Subject: [PATCH 25/40] kodi-055-realtime-pvr-streamreset-map-recovery
+Subject: [PATCH 25/41] kodi-055-realtime-pvr-streamreset-map-recovery
 
 
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
-index bb39b07..1c11795 100644
+index 38e2c10e4785d33699dc7c9f5bdb80975594d99f..2a7776d6f6a3bb6bea47b09d6012e5672b04534e 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
 @@ -269,6 +269,9 @@ public:
@@ -19,7 +19,7 @@ index bb39b07..1c11795 100644
    virtual void AcknowledgeStreamReset() {}
  
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
-index 1e0fa03..85de38a 100644
+index 1e0fa03442882768ef0eaecfc95fa95444dd1658..85de38a8911b1ea78456f7b8a4ca5010872c0186 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
 @@ -15,6 +15,8 @@
@@ -189,7 +189,7 @@ index 1e0fa03..85de38a 100644
    else if (m_packet->iStreamId >= 0 && m_streams.contains(m_packet->iStreamId))
    {
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.h
-index 75d9ee7..f6855b3 100644
+index 75d9ee7da56019cf78b98697159739846709f020..f6855b31b436a39e945d30808f1a3abe6bc46a6b 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.h
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.h
 @@ -12,6 +12,7 @@
@@ -233,10 +233,10 @@ index 75d9ee7..f6855b3 100644
  private:
    static inline bool CodecHasExtraData(AVCodecID id);
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index 18d879a..a9cdf84 100644
+index f379fe6a89d844551e35efe70f3e4d915e44ab12..29302a6cf9eceabc4aa7998ee097b58a347c8ebb 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1339,7 +1339,32 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1350,7 +1350,32 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
  
    const bool wasPending = m_realtimeStreamResetPending;
    const bool wasRealtimePlaybackStarted = realtime && m_State.streamsReady;
@@ -270,7 +270,7 @@ index 18d879a..a9cdf84 100644
  
    // CDVDDemuxClient extracts HEVC VPS/SPS/PPS from the raw packets it receives
    // from inputstream add-ons. Resetting it recreates the parser and discards
-@@ -1442,6 +1467,24 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1453,6 +1478,24 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
    const int videoStreams = m_SelectionStreams.CountType(StreamType::VIDEO);
    const int audioStreams = m_SelectionStreams.CountType(StreamType::AUDIO);
  
@@ -295,7 +295,7 @@ index 18d879a..a9cdf84 100644
    if (videoStreams == 0 && audioStreams == 0)
    {
      if (!wasPending)
-@@ -1457,6 +1500,23 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1468,6 +1511,23 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
      return false;
    }
  
@@ -319,7 +319,7 @@ index 18d879a..a9cdf84 100644
    if (expectedRealtimeVideo && videoStreams == 0)
    {
      if (!wasPending)
-@@ -1595,6 +1655,22 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1606,6 +1666,22 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
      return false;
    }
  
@@ -342,7 +342,7 @@ index 18d879a..a9cdf84 100644
    if (!m_HasVideo && !m_HasAudio)
    {
      if (!wasPending)
-@@ -1609,6 +1685,7 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1620,6 +1696,7 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
    }
  
    m_realtimeStreamResetPending = false;
@@ -350,7 +350,7 @@ index 18d879a..a9cdf84 100644
    m_realtimeStreamResetHardRetryDone = false;
    m_realtimeForceVideoCodecReopen = false;
    m_realtimeStreamResetLastTry = {};
-@@ -1680,6 +1757,12 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1691,6 +1768,12 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
  bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
  {
  
@@ -363,7 +363,7 @@ index 18d879a..a9cdf84 100644
    // check if we should read from subtitle demuxer
    if (m_pSubtitleDemuxer && m_VideoPlayerSubtitle->AcceptsData())
    {
-@@ -1741,6 +1824,7 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
+@@ -1752,6 +1835,7 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
          constexpr auto pendingResetDemuxerRetryTime = 5s;
          const auto now = std::chrono::steady_clock::now();
          const bool demuxerResetRetry =
@@ -371,7 +371,7 @@ index 18d879a..a9cdf84 100644
              m_realtimeStreamResetPendingSince != std::chrono::steady_clock::time_point{} &&
              now - m_realtimeStreamResetPendingSince >= pendingResetDemuxerRetryTime;
  
-@@ -1837,7 +1921,19 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
+@@ -1848,7 +1932,19 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
  
            if (bad_packet_count > 50)
            {
@@ -392,7 +392,7 @@ index 18d879a..a9cdf84 100644
              {
                CLog::Log(LOGWARNING, "VideoPlayer: Too many invalid packets, perform [STREAM RESET]");
  
-@@ -2036,6 +2132,7 @@ void CVideoPlayer::Prepare()
+@@ -2051,6 +2147,7 @@ void CVideoPlayer::Prepare()
    m_realtimeNoStreamsSince = {};
    m_realtimeStreamTransitionReadUntil = {};
    m_realtimeStreamResetPending = false;
@@ -400,7 +400,7 @@ index 18d879a..a9cdf84 100644
    m_realtimeStreamResetHardRetryDone = false;
    m_realtimeStreamResetLastTry = {};
    m_realtimeStreamResetPendingSince = {};
-@@ -2619,7 +2716,7 @@ void CVideoPlayer::Process()
+@@ -2636,7 +2733,7 @@ void CVideoPlayer::Process()
        constexpr auto pendingResetDemuxerRetryTime = 5s;
        const auto now = std::chrono::steady_clock::now();
        const bool demuxerResetRetry =
@@ -409,7 +409,7 @@ index 18d879a..a9cdf84 100644
            m_realtimeStreamResetPendingSince != std::chrono::steady_clock::time_point{} &&
            now - m_realtimeStreamResetPendingSince >= pendingResetDemuxerRetryTime;
  
-@@ -2647,7 +2744,7 @@ void CVideoPlayer::Process()
+@@ -2664,7 +2761,7 @@ void CVideoPlayer::Process()
        constexpr auto pendingResetDemuxerRetryTime = 5s;
        const auto now = std::chrono::steady_clock::now();
        const bool demuxerResetRetry =
@@ -418,7 +418,7 @@ index 18d879a..a9cdf84 100644
            m_realtimeStreamResetPendingSince != std::chrono::steady_clock::time_point{} &&
            now - m_realtimeStreamResetPendingSince >= pendingResetDemuxerRetryTime;
  
-@@ -2779,6 +2876,7 @@ void CVideoPlayer::Process()
+@@ -2800,6 +2897,7 @@ void CVideoPlayer::Process()
          constexpr auto pendingResetDemuxerRetryTime = 5s;
          const auto now = std::chrono::steady_clock::now();
          const bool demuxerResetRetry =
@@ -427,10 +427,10 @@ index 18d879a..a9cdf84 100644
              now - m_realtimeStreamResetPendingSince >= pendingResetDemuxerRetryTime;
  
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
-index 576c5af..44207cf 100644
+index ef2e638aa10b817fa59db69f10d7a97afda5b42f..55a52296fca6d09f75934a491e53503eaec9e02c 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
-@@ -712,6 +712,9 @@ protected:
+@@ -721,6 +721,9 @@ protected:
    std::chrono::steady_clock::time_point m_realtimeQueuesFullLastSoftRecovery{};
    int m_realtimeQueuesFullSoftRecoveries{0};
    bool m_realtimeStreamResetPending{false};
@@ -440,6 +440,3 @@ index 576c5af..44207cf 100644
    bool m_realtimeBufferMaxHoldLogged{false};
    bool m_realtimeFailedStreamChangeLogged{false};
    bool m_realtimeAudioStallHoldLogged{false};
--- 
-2.47.3
-

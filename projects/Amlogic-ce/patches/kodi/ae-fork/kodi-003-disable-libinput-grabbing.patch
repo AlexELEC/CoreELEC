@@ -1,14 +1,14 @@
-From ae4c95b1b9a79911594984ad3ebdf607b303838b Mon Sep 17 00:00:00 2001
+From 110e00358bd017f929aa5de0750be03a702b9ba0 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:03 +0000
-Subject: [PATCH 02/40] kodi-003-disable-libinput-grabbing
+Subject: [PATCH 02/41] kodi-003-disable-libinput-grabbing
 
 
 diff --git a/xbmc/platform/linux/input/LibInputHandler.cpp b/xbmc/platform/linux/input/LibInputHandler.cpp
-index 64d0e3e..c21de8b 100644
+index d94cbcd7bdeb7e35e3ce72859217165082a1ed12..89571c5db51a582eab6851188e749fd5174e0b43 100644
 --- a/xbmc/platform/linux/input/LibInputHandler.cpp
 +++ b/xbmc/platform/linux/input/LibInputHandler.cpp
-@@ -37,13 +37,6 @@ static int open_restricted(const char *path, int flags, void __attribute__((unus
+@@ -36,13 +36,6 @@ static int open_restricted(const char *path, int flags, void __attribute__((unus
      return -errno;
    }
  
@@ -22,6 +22,3 @@ index 64d0e3e..c21de8b 100644
    return fd;
  }
  
--- 
-2.47.3
-

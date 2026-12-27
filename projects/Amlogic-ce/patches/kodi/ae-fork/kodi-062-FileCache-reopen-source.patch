@@ -1,11 +1,11 @@
-From 733a128efbc8f7e9534a9a6111ee956089360868 Mon Sep 17 00:00:00 2001
+From 9f108833d031ca8591a1df95134b54f21ce7beb0 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:09 +0000
-Subject: [PATCH 32/40] kodi-062-FileCache-reopen-source
+Subject: [PATCH 32/41] kodi-062-FileCache-reopen-source
 
 
 diff --git a/xbmc/filesystem/FileCache.cpp b/xbmc/filesystem/FileCache.cpp
-index b0ad2b5..8e2d8bb 100644
+index b0ad2b5e58087f76cdd1d0c9f1491095d01349ed..8e2d8bb74a084e887a19de38ae8cdf101d91cb9c 100644
 --- a/xbmc/filesystem/FileCache.cpp
 +++ b/xbmc/filesystem/FileCache.cpp
 @@ -29,6 +29,12 @@
@@ -164,7 +164,7 @@ index b0ad2b5..8e2d8bb 100644
      while (!m_bStop && (iTotalWrite < iRead))
      {
 diff --git a/xbmc/filesystem/FileCache.h b/xbmc/filesystem/FileCache.h
-index 3d4be10..191c34a 100644
+index 3d4be105359bc93865f940fc8108c91082e71535..191c34ae8ed3b85e8ece607e8081b4d99b27ee26 100644
 --- a/xbmc/filesystem/FileCache.h
 +++ b/xbmc/filesystem/FileCache.h
 @@ -96,10 +96,14 @@ public:
@@ -182,6 +182,3 @@ index 3d4be10..191c34a 100644
      CEvent m_seekEvent;
      CEvent m_seekEnded;
      int64_t m_nSeekResult = 0;
--- 
-2.47.3
-

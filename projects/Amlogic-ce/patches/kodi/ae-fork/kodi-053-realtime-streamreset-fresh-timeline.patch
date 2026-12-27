@@ -1,14 +1,14 @@
-From f6a1da6120b83d3ce49e756d56dcd6c3cdf518d9 Mon Sep 17 00:00:00 2001
+From d58647dd38a35caff89035463d7039714e2c1cd7 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:08 +0000
-Subject: [PATCH 23/40] kodi-053-realtime-streamreset-fresh-timeline
+Subject: [PATCH 23/41] kodi-053-realtime-streamreset-fresh-timeline
 
 
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index 4720a2b..9f5d532 100644
+index b0e4691511c984b081500b56b226e9bf5fc3fdef..aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1548,6 +1548,34 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1559,6 +1559,34 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
      m_processInfo->ResetAudioCodecInfo();
    }
  
@@ -43,9 +43,9 @@ index 4720a2b..9f5d532 100644
    const bool openedDefaultStreams =
        OpenDefaultStreams(true, expectedRealtimeVideo, expectedRealtimeVideo);
  
-@@ -3384,10 +3412,18 @@ void CVideoPlayer::HandlePlaySpeed()
-                  (m_CurrentAudio.packets == 0 && m_CurrentVideo.packets > threshold) ||
-                  (!m_VideoPlayerVideo->AcceptsData() && m_VideoPlayerAudio->GetLevel() < 10);
+@@ -3433,10 +3461,18 @@ void CVideoPlayer::HandlePlaySpeed()
+                  (m_inputEnded && m_CurrentAudio.syncState == IDVDStreamPlayer::SYNC_STARTING &&
+                   !m_VideoPlayerAudio->HasData());
  
 -    const bool syncAudio = m_CurrentAudio.syncState == IDVDStreamPlayer::SYNC_WAITSYNC &&
 +    // Until streamsReady is set, the master clock has not been anchored to the
@@ -64,6 +64,3 @@ index 4720a2b..9f5d532 100644
                             (m_CurrentVideo.avsync == CCurrentStream::AV_SYNC_CONT ||
                              m_CurrentAudio.syncState == IDVDStreamPlayer::SYNC_INSYNC);
      const bool ready = video && audio && !syncAudio && !syncVideo;
--- 
-2.47.3
-

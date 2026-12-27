@@ -1,14 +1,14 @@
-From d9114cd7b35033e8622da81bcb21c5b7670d2313 Mon Sep 17 00:00:00 2001
+From fe0a0de9c501ca72f3eb80fdb194df28d49b23ec Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:07 +0000
-Subject: [PATCH 15/40] kodi-045-realtime-hevc-base-transaction
+Subject: [PATCH 15/41] kodi-045-realtime-hevc-base-transaction
 
 
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index 4eb4357..dea5b0e 100644
+index 15d50b73a7575e2f3b70077401d78c42791db63e..fcccf92da11a4d913fb9a1864dff2aa49b99a1f4 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1097,7 +1097,7 @@ void CVideoPlayer::UpdateHasVideoAudio()
+@@ -1108,7 +1108,7 @@ void CVideoPlayer::UpdateHasVideoAudio()
      m_HasAudio = false;
  }
  
@@ -17,7 +17,7 @@ index 4eb4357..dea5b0e 100644
  {
    // if input stream dictate, we will open later
    // unless we are loading a bluray playlist directly in which case set now
-@@ -1146,6 +1146,12 @@ bool CVideoPlayer::OpenDefaultStreams(bool reset, bool keepCurrentOnFailure)
+@@ -1157,6 +1157,12 @@ bool CVideoPlayer::OpenDefaultStreams(bool reset, bool keepCurrentOnFailure)
        CloseStream(m_CurrentVideo, true);
        m_processInfo->ResetVideoCodecInfo();
      }
@@ -30,7 +30,7 @@ index 4eb4357..dea5b0e 100644
    }
  
    // open audio stream
-@@ -1313,6 +1319,7 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1324,6 +1330,7 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
  
    const bool wasPending = m_realtimeStreamResetPending;
    const bool wasRealtimePlaybackStarted = realtime && m_State.streamsReady;
@@ -38,7 +38,7 @@ index 4eb4357..dea5b0e 100644
    m_realtimeStreamResetLastTry = now;
    m_realtimeQueuesFullSleepSince = {};
    m_realtimeQueuesFullLastSoftRecovery = {};
-@@ -1380,15 +1387,42 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1391,15 +1398,42 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
      return false;
    }
  
@@ -88,7 +88,7 @@ index 4eb4357..dea5b0e 100644
    // Purge any pending PLAYER_STARTED messages.
    m_messenger.Flush(CDVDMsg::PLAYER_STARTED);
  
-@@ -1426,11 +1460,34 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1437,11 +1471,34 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
                "VideoPlayer: realtime stream reset will restart A/V sync as fresh playback");
    }
  
@@ -124,7 +124,7 @@ index 4eb4357..dea5b0e 100644
    if (!m_HasVideo && !m_HasAudio)
    {
      if (!wasPending)
-@@ -1530,16 +1587,45 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
+@@ -1541,16 +1598,45 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
        m_pDemuxer->GetPrograms(m_programs);
        UpdateContent();
  
@@ -173,7 +173,7 @@ index 4eb4357..dea5b0e 100644
          {
            // A realtime STREAMCHANGE can arrive in the middle of an in-place TVLINK
            // live source transition. Keep demux reads active only after playback is
-@@ -1786,6 +1872,7 @@ void CVideoPlayer::Prepare()
+@@ -1801,6 +1887,7 @@ void CVideoPlayer::Prepare()
    m_realtimeStartupBufferingAllowed = true;
    m_realtimeStartupAudioStallGraceUntil = {};
    m_realtimeStartupAudioStallGraceLogged = false;
@@ -181,7 +181,7 @@ index 4eb4357..dea5b0e 100644
    m_realtimeNoStreamsSince = {};
    m_realtimeStreamTransitionReadUntil = {};
    m_realtimeStreamResetPending = false;
-@@ -5810,7 +5897,11 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
+@@ -5875,7 +5962,11 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
    }
    else
    {
@@ -194,7 +194,7 @@ index 4eb4357..dea5b0e 100644
      {
        /* mark stream as disabled, to disallow further attempts*/
        CLog::Log(LOGWARNING, "{} - Unsupported stream {}. Stream disabled.", __FUNCTION__,
-@@ -5823,6 +5914,11 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
+@@ -5888,6 +5979,11 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
        failedStream.source = source;
        SetEnableStream(failedStream, false);
      }
@@ -206,7 +206,7 @@ index 4eb4357..dea5b0e 100644
    }
  
    UpdateContentState();
-@@ -5958,6 +6054,8 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
+@@ -6023,6 +6119,8 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
      player->SendMessage(std::make_shared<CDVDMsg>(CDVDMsg::GENERAL_RESET), 0);
  
    m_HasVideo = true;
@@ -216,10 +216,10 @@ index 4eb4357..dea5b0e 100644
    static_cast<IDVDStreamPlayerVideo*>(player)->SendMessage(
        std::make_shared<CDVDMsg>(CDVDMsg::PLAYER_REQUEST_STATE), 1);
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
-index afee7b5..d72273b 100644
+index c68108956960c6647af8cfa605407f605e997e00..979012ed04dfe4efbaa7b0506dc3cd9d7976655e 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
-@@ -527,7 +527,7 @@ protected:
+@@ -528,7 +528,7 @@ protected:
    bool OpenInputStream();
    bool OpenDemuxStream();
    void CloseDemuxer();
@@ -228,7 +228,7 @@ index afee7b5..d72273b 100644
    void UpdateHasVideoAudio();
  
    void UpdatePlayState(double timeout);
-@@ -720,6 +720,7 @@ protected:
+@@ -729,6 +729,7 @@ protected:
    std::chrono::steady_clock::time_point m_realtimePostTransitionVideoDropSince{};
    bool m_realtimePostTransitionVideoDropLogged{false};
    bool m_realtimeStartupBufferingAllowed{true};
@@ -236,6 +236,3 @@ index afee7b5..d72273b 100644
    std::chrono::steady_clock::time_point m_realtimeStartupAudioStallGraceUntil{};
    bool m_realtimeStartupAudioStallGraceLogged{false};
  
--- 
-2.47.3
-

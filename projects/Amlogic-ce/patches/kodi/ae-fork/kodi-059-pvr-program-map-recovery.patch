@@ -1,11 +1,11 @@
-From 94263d4e6b20538cf860ec72e0f594e7f1c104e4 Mon Sep 17 00:00:00 2001
+From 79d8f0ca3ea1e838c13689ca467c520b7faef29f Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:09 +0000
-Subject: [PATCH 30/40] kodi-059-pvr-program-map-recovery
+Subject: [PATCH 30/41] kodi-059-pvr-program-map-recovery
 
 
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
-index e6a36fe..5c418ab 100644
+index 7ced9d2a6d6229084720cb7ec12d0c97b32eba28..7115ccc024e3d65c58a19eba8b3273bd94bfbd23 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
 @@ -2822,6 +2822,110 @@ std::string CDVDDemuxFFmpeg::GetStreamCodecName(int iStreamId)
@@ -149,6 +149,3 @@ index e6a36fe..5c418ab 100644
          {
            if (!m_startTime)
            {
--- 
-2.47.3
-

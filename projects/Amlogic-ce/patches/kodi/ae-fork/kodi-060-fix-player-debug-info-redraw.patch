@@ -1,11 +1,11 @@
-From 2d3adfd314a4e3e5cb177f9fc1cbb50533203d54 Mon Sep 17 00:00:00 2001
+From 8d762f75f9a9c3eb8dc401f7959574f8b0161539 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:09 +0000
-Subject: [PATCH 31/40] kodi-060-fix-player-debug-info-redraw
+Subject: [PATCH 31/41] kodi-060-fix-player-debug-info-redraw
 
 
 diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DebugRenderer.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/DebugRenderer.cpp
-index d7f3879..45fa8a1 100644
+index d7f3879d10a7d672a2e3e0eb83a837338c5709b9..45fa8a176a844f19b802082ccc02efeaab383b51 100644
 --- a/xbmc/cores/VideoPlayer/VideoRenderers/DebugRenderer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoRenderers/DebugRenderer.cpp
 @@ -44,9 +44,8 @@ void CDebugRenderer::Initialize()
@@ -21,10 +21,10 @@ index d7f3879..45fa8a1 100644
  }
  
 diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
-index 4fdc42e..1b83be3 100644
+index e471672961b9a2ea5f66dc04ce904de2b2d73c17..9893088e1da25fe93af5e1ce6d10526d4f8f423c 100644
 --- a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
-@@ -1161,6 +1161,11 @@ void CRenderManager::ToggleDebug()
+@@ -1175,6 +1175,11 @@ void CRenderManager::ToggleDebug()
    m_renderDebug = isEnabled;
    m_debugTimer.SetExpired();
    m_renderDebugVideo = false;
@@ -36,7 +36,7 @@ index 4fdc42e..1b83be3 100644
  }
  
  void CRenderManager::ToggleDebugVideo()
-@@ -1174,6 +1179,9 @@ void CRenderManager::ToggleDebugVideo()
+@@ -1188,6 +1193,9 @@ void CRenderManager::ToggleDebugVideo()
    m_renderDebug = isEnabled;
    m_debugTimer.SetExpired();
    m_renderDebugVideo = true;
@@ -46,6 +46,3 @@ index 4fdc42e..1b83be3 100644
  }
  
  void CRenderManager::SetSubtitleVerticalPosition(int value, bool save)
--- 
-2.47.3
-

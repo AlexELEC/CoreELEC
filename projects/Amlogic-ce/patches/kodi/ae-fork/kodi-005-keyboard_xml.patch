@@ -1,11 +1,11 @@
-From 621514076d5db0b76fc52d11499c57301c8634c5 Mon Sep 17 00:00:00 2001
+From 31511083656758fbfcc4e6cf07beceaf37f332ee Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:04 +0000
-Subject: [PATCH 03/40] kodi-005-keyboard_xml
+Subject: [PATCH 03/41] kodi-005-keyboard_xml
 
 
 diff --git a/system/keymaps/keyboard.xml b/system/keymaps/keyboard.xml
-index fd9c8d5..3decc75 100644
+index fd9c8d56c19f237184d766f591bed0f7087cf724..3decc75509611d248d890711dadc034fab642494 100644
 --- a/system/keymaps/keyboard.xml
 +++ b/system/keymaps/keyboard.xml
 @@ -61,6 +61,7 @@
@@ -112,6 +112,3 @@ index fd9c8d5..3decc75 100644
      </keyboard>
    </FullscreenLiveTV>
    <FullscreenRadio>
--- 
-2.47.3
-

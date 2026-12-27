@@ -1,11 +1,11 @@
-From 379764810757b396a8a3a0267b0a338f93142c36 Mon Sep 17 00:00:00 2001
+From 1379b7eaaee19a580c8b0bbc55673b3838c41c9f Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:05 +0000
-Subject: [PATCH 08/40] kodi-022-VideoPlayer-async-channel-switch
+Subject: [PATCH 08/41] kodi-022-VideoPlayer-async-channel-switch
 
 
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index 9e5f4e1..c01abb5 100644
+index a7703faedc65b8200d54f79f103ac4b52913a908..90b071de271347470c9fa001990b9b3ef559fbe8 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 @@ -838,10 +838,25 @@ CVideoPlayer::~CVideoPlayer()
@@ -45,7 +45,7 @@ index 9e5f4e1..c01abb5 100644
    m_item = file;
    m_playerOptions = options;
  
-@@ -1653,6 +1670,9 @@ void CVideoPlayer::Prepare()
+@@ -1670,6 +1687,9 @@ void CVideoPlayer::Prepare()
  
    if (!OpenInputStream())
    {
@@ -55,7 +55,7 @@ index 9e5f4e1..c01abb5 100644
      m_bAbortRequest = true;
      m_error = true;
      return;
-@@ -1679,6 +1699,9 @@ void CVideoPlayer::Prepare()
+@@ -1696,6 +1716,9 @@ void CVideoPlayer::Prepare()
  
    if (!OpenDemuxStream())
    {
@@ -65,7 +65,7 @@ index 9e5f4e1..c01abb5 100644
      m_bAbortRequest = true;
      m_error = true;
      return;
-@@ -1860,6 +1883,9 @@ void CVideoPlayer::Process()
+@@ -1877,6 +1900,9 @@ void CVideoPlayer::Process()
      {
        if (OpenInputStream() == false)
        {
@@ -75,7 +75,7 @@ index 9e5f4e1..c01abb5 100644
          m_bAbortRequest = true;
          break;
        }
-@@ -1876,6 +1902,9 @@ void CVideoPlayer::Process()
+@@ -1893,6 +1919,9 @@ void CVideoPlayer::Process()
  
        if (OpenDemuxStream() == false)
        {
@@ -85,7 +85,7 @@ index 9e5f4e1..c01abb5 100644
          m_bAbortRequest = true;
          break;
        }
-@@ -2020,6 +2049,12 @@ void CVideoPlayer::Process()
+@@ -2037,6 +2066,12 @@ void CVideoPlayer::Process()
  
      if (!pPacket)
      {
@@ -98,7 +98,7 @@ index 9e5f4e1..c01abb5 100644
        // when paused, demuxer could be be returning empty
        if (m_playSpeed == DVD_PLAYSPEED_PAUSE)
        {
-@@ -3475,6 +3510,8 @@ void CVideoPlayer::HandleMessages()
+@@ -3524,6 +3559,8 @@ void CVideoPlayer::HandleMessages()
      {
        CDVDMsgOpenFile& msg(*std::static_pointer_cast<CDVDMsgOpenFile>(pMsg));
  
@@ -108,10 +108,10 @@ index 9e5f4e1..c01abb5 100644
        CFileItem fileItem(m_item);
        UpdateFileItemStreamDetails(fileItem, UpdateStreamDetails::UPDATE_IF_FLAGGED);
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
-index 63fb4e3..12718dd 100644
+index 74c09946284492413834c90006f3e03cabb7d96c..a1c95ea4d9d92adc2b4f78516d44ceb0f4595917 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
-@@ -589,6 +589,7 @@ protected:
+@@ -590,6 +590,7 @@ protected:
    bool m_bAbortRequest;
    bool m_error;
    bool m_bCloseRequest;
@@ -119,6 +119,3 @@ index 63fb4e3..12718dd 100644
  
    ECacheState  m_caching;
    XbmcThreads::EndTime<> m_cachingTimer;
--- 
-2.47.3
-

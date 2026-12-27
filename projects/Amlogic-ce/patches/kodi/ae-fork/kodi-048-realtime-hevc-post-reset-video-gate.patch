@@ -1,14 +1,14 @@
-From d3f82666f800d3b1a1ac5f890df2ea2c74d828ec Mon Sep 17 00:00:00 2001
+From 75da0baa0bac06ea9a416189a2c69e02b1b991f9 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:07 +0000
-Subject: [PATCH 18/40] kodi-048-realtime-hevc-post-reset-video-gate
+Subject: [PATCH 18/41] kodi-048-realtime-hevc-post-reset-video-gate
 
 
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index 6e55750..63fa4d3 100644
+index e89adfdd7c93fff50edf128da3e6519a780b64d7..16278f46f9d898ac97ffdcc378e6138ff934aa36 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1336,6 +1336,17 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1347,6 +1347,17 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
    if (!wasRealtimePlaybackStarted)
      m_realtimeForceVideoCodecReopen = false;
  
@@ -26,7 +26,7 @@ index 6e55750..63fa4d3 100644
    m_realtimeStreamResetLastTry = now;
    m_realtimeQueuesFullSleepSince = {};
    m_realtimeQueuesFullLastSoftRecovery = {};
-@@ -1537,6 +1548,30 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1548,6 +1559,30 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
    m_realtimePostTransitionVideoDropSince = {};
    m_realtimePostTransitionVideoDropLogged = false;
  
@@ -57,7 +57,7 @@ index 6e55750..63fa4d3 100644
    // Keep the aggressive post-transition read window only for in-place realtime
    // stream switches after playback has already started. The forced STREAMRESET
    // used while opening a new inputstream is part of normal channel startup;
-@@ -1903,6 +1938,14 @@ void CVideoPlayer::Prepare()
+@@ -1918,6 +1953,14 @@ void CVideoPlayer::Prepare()
    m_realtimeStartupAudioStallGraceUntil = {};
    m_realtimeStartupAudioStallGraceLogged = false;
    m_realtimeExpectVideoStream = false;
@@ -72,7 +72,7 @@ index 6e55750..63fa4d3 100644
    m_realtimeNoStreamsSince = {};
    m_realtimeStreamTransitionReadUntil = {};
    m_realtimeStreamResetPending = false;
-@@ -2859,6 +2902,64 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -2891,6 +2934,64 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
  {
    CheckStreamChanges(m_CurrentAudio, pStream);
  
@@ -137,7 +137,7 @@ index 6e55750..63fa4d3 100644
    bool checkcont = CheckContinuity(m_CurrentAudio, pPacket);
    UpdateTimestamps(m_CurrentAudio, pPacket);
  
-@@ -2900,6 +3001,22 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -2933,6 +3034,22 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
    {
      checkcont = CheckContinuity(m_CurrentVideo, pPacket);
      UpdateTimestamps(m_CurrentVideo, pPacket);
@@ -160,7 +160,7 @@ index 6e55750..63fa4d3 100644
    }
    if (checkcont && (m_CurrentVideo.avsync == CCurrentStream::AV_SYNC_CHECK))
      m_CurrentVideo.avsync = CCurrentStream::AV_SYNC_NONE;
-@@ -3393,10 +3510,14 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3442,10 +3559,14 @@ void CVideoPlayer::HandlePlaySpeed()
                audioStalled &&
                !videoStalled;
  
@@ -175,7 +175,7 @@ index 6e55750..63fa4d3 100644
                (!audioStalled || startupAudioStallRelease);
  
            if (releaseBuffering)
-@@ -3473,8 +3594,12 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3522,8 +3643,12 @@ void CVideoPlayer::HandlePlaySpeed()
              const bool stalledWithBufferedQueues =
                  realtimeQueuesBuffered && (audioStalled || videoStalled);
  
@@ -189,10 +189,10 @@ index 6e55750..63fa4d3 100644
                  (stalledWithBufferedQueues && emergencyResetPassed);
  
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
-index 5c74c52..a95dc44 100644
+index 843d54f9c2ab0c8bb44fb5cbef7dc93a529fc5a1..d715d6b86445d2e3e8a6019fa60f26093f1e62f7 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
-@@ -722,6 +722,13 @@ protected:
+@@ -731,6 +731,13 @@ protected:
    bool m_realtimeStartupBufferingAllowed{true};
    bool m_realtimeExpectVideoStream{false};
    bool m_realtimeForceVideoCodecReopen{false};
@@ -206,6 +206,3 @@ index 5c74c52..a95dc44 100644
    std::chrono::steady_clock::time_point m_realtimeStartupAudioStallGraceUntil{};
    bool m_realtimeStartupAudioStallGraceLogged{false};
  
--- 
-2.47.3
-

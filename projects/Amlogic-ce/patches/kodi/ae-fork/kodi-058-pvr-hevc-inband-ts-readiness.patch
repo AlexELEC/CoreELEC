@@ -1,14 +1,14 @@
-From 58059c21c2b98b57cdb6c5c26fe0ec12781e6ad2 Mon Sep 17 00:00:00 2001
+From 444e8b9003db2a6dc91f078c79e4ea0a4e374025 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
 Date: Mon, 7 Dec 2026 13:37:09 +0000
-Subject: [PATCH 29/40] kodi-058-pvr-hevc-inband-ts-readiness
+Subject: [PATCH 29/41] kodi-058-pvr-hevc-inband-ts-readiness
 
 
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
-index 00149e8..e6a36fe 100644
+index 7b66f18df8601e6d81369f4e2ba55b3fd156815c..7ced9d2a6d6229084720cb7ec12d0c97b32eba28 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
-@@ -1917,10 +1917,12 @@ void CDVDDemuxFFmpeg::RestoreProbedStreamParameters()
+@@ -1925,10 +1925,12 @@ void CDVDDemuxFFmpeg::RestoreProbedStreamParameters()
      }
  
      // Only fill in what the re-open does not know, and never extradata or ch_layout:
@@ -51,6 +51,3 @@ index 00149e8..e6a36fe 100644
          {
            if (!m_startTime)
            {
--- 
-2.47.3
-
