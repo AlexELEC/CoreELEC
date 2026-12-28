@@ -1,0 +1,30 @@
+From 97cc97dfd95011fe6546b49bda8f2c6997e84fcc Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:07 +0000
+Subject: [PATCH 16/41] kodi-046-realtime-hevc-scope-transaction-to-hevc
+
+
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+index fcccf92da11a4d913fb9a1864dff2aa49b99a1f4..02179811223d75c79a864075a579dab6924d47b2 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -1603,6 +1603,10 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
+       const bool incomingHevcVideo = std::ranges::any_of(
+           m_SelectionStreams.Get(StreamType::VIDEO),
+           [](const SelectionStream& ss) { return ss.codecId == AV_CODEC_ID_HEVC; });
++
++      if (realtimePlaybackStarted && incomingHevcVideo)
++        m_realtimeExpectVideoStream = true;
++
+       const bool forceInternalReset =
+           realtimePlaybackStarted && (m_realtimeExpectVideoStream || m_CurrentVideo.id >= 0) &&
+           (incomingHevcVideo || m_CurrentVideo.hint.codec == AV_CODEC_ID_HEVC);
+@@ -6120,7 +6124,7 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
+ 
+   m_HasVideo = true;
+   if (m_pInputStream && m_pInputStream->IsRealtime())
+-    m_realtimeExpectVideoStream = true;
++    m_realtimeExpectVideoStream = (hint.codec == AV_CODEC_ID_HEVC);
+ 
+   static_cast<IDVDStreamPlayerVideo*>(player)->SendMessage(
+       std::make_shared<CDVDMsg>(CDVDMsg::PLAYER_REQUEST_STATE), 1);

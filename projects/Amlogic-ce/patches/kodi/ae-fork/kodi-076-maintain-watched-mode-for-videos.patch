@@ -1,0 +1,40 @@
+From b177fc276a02c2eb401c330756872d4d3865551f Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Sun, 27 Dec 2026 00:00:00 +0200
+Subject: [PATCH 41/41] kodi-076-maintain-watched-mode-for-videos
+
+
+diff --git a/xbmc/settings/MediaSettings.cpp b/xbmc/settings/MediaSettings.cpp
+index 25fe6f57ee149b6a160d69e3bda505bceec5c27a..324c6c52fb2f63a29a32b8f27e61c35952c97426 100644
+--- a/xbmc/settings/MediaSettings.cpp
++++ b/xbmc/settings/MediaSettings.cpp
+@@ -159,6 +159,8 @@ bool CMediaSettings::Load(const TiXmlNode *settings)
+   if (pElement)
+   {
+     int tmp;
++    if (XMLUtils::GetInt(pElement, "watchmodevideos", tmp) && IsValidWatchedMode(tmp))
++      m_watchedModes["videos"] = WatchedMode{tmp};
+     if (XMLUtils::GetInt(pElement, "watchmodemovies", tmp) && IsValidWatchedMode(tmp))
+       m_watchedModes["movies"] = WatchedMode{tmp};
+     if (XMLUtils::GetInt(pElement, "watchmodetvshows", tmp) && IsValidWatchedMode(tmp))
+@@ -271,6 +273,8 @@ bool CMediaSettings::Save(TiXmlNode *settings) const
+       return false;
+   }
+ 
++  XMLUtils::SetInt(pNode, "watchmodevideos",
++                   static_cast<int>(m_watchedModes.find("videos")->second));
+   XMLUtils::SetInt(pNode, "watchmodemovies",
+                    static_cast<int>(m_watchedModes.find("movies")->second));
+   XMLUtils::SetInt(pNode, "watchmodetvshows",
+diff --git a/xbmc/settings/MediaSettings.h b/xbmc/settings/MediaSettings.h
+index 65f8f6639fa1edcea0fe64e57c411495df8b6c40..e0abbdee9f1b234067209180be14ac98c97f1483 100644
+--- a/xbmc/settings/MediaSettings.h
++++ b/xbmc/settings/MediaSettings.h
+@@ -124,6 +124,7 @@ private:
+ 
+   using WatchedModes = std::map<std::string, WatchedMode, std::less<>>;
+   WatchedModes m_watchedModes{{"files", WatchedMode::ALL},
++                              {"videos", WatchedMode::ALL},
+                               {"movies", WatchedMode::ALL},
+                               {"tvshows", WatchedMode::ALL},
+                               {"musicvideos", WatchedMode::ALL},

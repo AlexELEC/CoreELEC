@@ -1,0 +1,107 @@
+From ea306c828fc64affb147074e25c24de05eb08223 Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:11 +0000
+Subject: [PATCH 40/41] kodi-075-averror-exit-abort-classification
+
+
+diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
+index 2a7776d6f6a3bb6bea47b09d6012e5672b04534e..5ea0a878c603f1478aed8677170a9735cd86b355 100644
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
+@@ -252,6 +252,13 @@ public:
+    */
+   virtual void Abort() {}
+ 
++  /*
++   * Abort an active read, distinguishing a playback stop/channel switch from
++   * an internal demuxer reset. Demuxers without separate handling retain the
++   * original Abort() behavior.
++   */
++  virtual void Abort(bool) { Abort(); }
++
+   /*
+    * Flush the demuxer, if any data is kept in buffers, this should be freed now
+    */
+diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
+index 8000b1e7337f5edc51090ce4cf6c4152f125578f..90576974ab9eb1609e145fc38b4df8c4c002a60f 100644
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
+@@ -236,7 +236,7 @@ CDVDDemuxFFmpeg::~CDVDDemuxFFmpeg()
+ 
+ bool CDVDDemuxFFmpeg::Aborted()
+ {
+-  if (m_timeout.IsTimePast())
++  if (m_explicitAbort.load(std::memory_order_acquire) || m_timeout.IsTimePast())
+     return true;
+ 
+   return m_pInput && m_pInput->Aborted();
+@@ -889,6 +889,14 @@ void CDVDDemuxFFmpeg::Flush()
+ 
+ void CDVDDemuxFFmpeg::Abort()
+ {
++  Abort(true);
++}
++
++void CDVDDemuxFFmpeg::Abort(bool explicitAbort)
++{
++  if (explicitAbort)
++    m_explicitAbort.store(true, std::memory_order_release);
++
+   m_timeout.SetExpired();
+ }
+ 
+@@ -1318,6 +1326,13 @@ DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
+         // Retry on the next ReadInternal call without flushing the transport.
+         bReturnEmpty = true;
+       }
++      else if (m_pkt.result == AVERROR_EXIT && !Aborted())
++      {
++        // A read timeout or internal demux reset is transient. An explicit
++        // STOP/channel switch is marked by Abort() and remains terminal.
++        bReturnEmpty = true;
++        timedOut = true;
++      }
+       else if (m_pkt.result == AVERROR(EINTR) || m_pkt.result == AVERROR(EAGAIN))
+       {
+         // timeout, probably no real error, return empty packet
+diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
+index 6af582221641522119e0977edc0f398663e20b74..f8096fc6813139a94d3215e5eae26ed21f156d1b 100644
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
+@@ -13,6 +13,7 @@
+ #include "DemuxStreamSSIF.h"
+ #include "threads/CriticalSection.h"
+ #include "threads/SystemClock.h"
++#include <atomic>
+ #include <chrono>
+ #include <map>
+ #include <memory>
+@@ -93,6 +94,7 @@ public:
+   bool Reset() override ;
+   void Flush() override;
+   void Abort() override;
++  void Abort(bool explicitAbort) override;
+   void SetSpeed(int iSpeed) override;
+   std::string GetFileName() override;
+ 
+@@ -180,6 +182,7 @@ protected:
+   int m_seekStream;
+ 
+   XbmcThreads::EndTime<> m_timeout;
++  std::atomic_bool m_explicitAbort{false};
+ 
+   // Due to limitations of ffmpeg, we only can detect a program change
+   // with a packet. This struct saves the packet for the next read and
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+index 0596c649b4311594dfb93d4c50fb685df634ca53..107c644b2e12b3b21b154d6ec6b886b2707603f9 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -1481,7 +1481,7 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+ 
+   if (resetDemuxer)
+   {
+-    m_pDemuxer->Abort();
++    m_pDemuxer->Abort(false);
+     m_pDemuxer->Reset();
+     m_pDemuxer->Flush();
+   }

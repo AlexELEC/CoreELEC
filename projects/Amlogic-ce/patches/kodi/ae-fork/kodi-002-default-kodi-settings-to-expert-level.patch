@@ -1,0 +1,26 @@
+From c1e5ca683cce5daf7c07d6c8adc7a716ce6c972b Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Mon, 7 Dec 2026 13:37:03 +0000
+Subject: [PATCH 01/41] kodi-002-default-kodi-settings-to-expert-level
+
+
+diff --git a/xbmc/view/ViewStateSettings.cpp b/xbmc/view/ViewStateSettings.cpp
+index 00971ca50639e25f7115b4fad0413e1419303dd1..52bed1a06efda7f5bd6c34c0fe483933eaaa54fd 100644
+--- a/xbmc/view/ViewStateSettings.cpp
++++ b/xbmc/view/ViewStateSettings.cpp
+@@ -119,11 +119,13 @@ bool CViewStateSettings::Load(const TiXmlNode *settings)
+   pElement = settings->FirstChild(XML_GENERAL);
+   if (pElement != NULL)
+   {
++    /*
++    // Force settings level to Expert
+     int settingLevel;
+     if (XMLUtils::GetInt(pElement, XML_SETTINGLEVEL, settingLevel, static_cast<int>(SettingLevel::Basic), static_cast<int>(SettingLevel::Expert)))
+       m_settingLevel = (SettingLevel)settingLevel;
+-    else
+-      m_settingLevel = SettingLevel::Standard;
++    else */
++      m_settingLevel = SettingLevel::Expert;
+ 
+     const TiXmlNode* pEventLogNode = pElement->FirstChild(XML_EVENTLOG);
+     if (pEventLogNode != NULL)
