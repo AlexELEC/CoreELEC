@@ -1,11 +1,13 @@
-From 0da27af4d56cac87403d3fb83998f24baac16140 Mon Sep 17 00:00:00 2001
+From 67552349be39f027065726e1996ae4ee0ef6205b Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
-Date: Mon, 7 Dec 2026 13:37:08 +0000
-Subject: [PATCH 27/41] kodi-057a-realtime-pvr-streamreset-require-new-video
+Date: Thu, 31 Dec 2026 14:32:39 +0000
+Subject: [PATCH 27/41] 
+ kodi-057a-realtime-pvr-streamreset-require-new-video.patch
 
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
 
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
-index 85de38a8911b1ea78456f7b8a4ca5010872c0186..10a46357c076a1a319cc7c3b07c6146d82878cd5 100644
+index 85de38a..10a4635 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
 @@ -409,6 +409,11 @@ DemuxPacket* CDVDDemuxClient::Read()
@@ -137,7 +139,7 @@ index 85de38a8911b1ea78456f7b8a4ca5010872c0186..10a46357c076a1a319cc7c3b07c6146d
    }
    return true;
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.h
-index f6855b31b436a39e945d30808f1a3abe6bc46a6b..7f11ce86e44ba0eb6700c0d33e81eeb7fefbf819 100644
+index f6855b3..7f11ce8 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.h
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.h
 @@ -65,7 +65,7 @@ protected:

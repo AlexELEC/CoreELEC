@@ -1,11 +1,12 @@
-From 34f88164e7000e6830786338a85a86981fc73eb6 Mon Sep 17 00:00:00 2001
+From 3a55be5b369f52b3479798d98f218e19441f7ca6 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
-Date: Mon, 7 Dec 2026 13:37:04 +0000
-Subject: [PATCH 05/41] kodi-007-Repository-addon-spam
+Date: Thu, 31 Dec 2026 14:32:37 +0000
+Subject: [PATCH 05/41] kodi-007-Repository-addon-spam.patch
 
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
 
 diff --git a/xbmc/addons/Repository.cpp b/xbmc/addons/Repository.cpp
-index 1772aa6abb3e601fcebc7359bbf481b897482b68..b11b6311946df52f08f02443c834778adb7f7818 100644
+index 1772aa6..b11b631 100644
 --- a/xbmc/addons/Repository.cpp
 +++ b/xbmc/addons/Repository.cpp
 @@ -119,7 +119,7 @@ CRepository::CRepository(const AddonInfoPtr& addonInfo) : CAddon(addonInfo, Addo

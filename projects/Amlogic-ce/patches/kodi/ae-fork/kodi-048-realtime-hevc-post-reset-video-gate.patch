@@ -1,14 +1,15 @@
-From 75da0baa0bac06ea9a416189a2c69e02b1b991f9 Mon Sep 17 00:00:00 2001
+From 83dc2f4af6d7de64efbc9eae1be6c03e3e8cfe7f Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
-Date: Mon, 7 Dec 2026 13:37:07 +0000
-Subject: [PATCH 18/41] kodi-048-realtime-hevc-post-reset-video-gate
+Date: Thu, 31 Dec 2026 14:32:38 +0000
+Subject: [PATCH 18/41] kodi-048-realtime-hevc-post-reset-video-gate.patch
 
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
 
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index e89adfdd7c93fff50edf128da3e6519a780b64d7..16278f46f9d898ac97ffdcc378e6138ff934aa36 100644
+index 8cc6b31..b5c227e 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1347,6 +1347,17 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1348,6 +1348,17 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
    if (!wasRealtimePlaybackStarted)
      m_realtimeForceVideoCodecReopen = false;
  
@@ -26,7 +27,7 @@ index e89adfdd7c93fff50edf128da3e6519a780b64d7..16278f46f9d898ac97ffdcc378e6138f
    m_realtimeStreamResetLastTry = now;
    m_realtimeQueuesFullSleepSince = {};
    m_realtimeQueuesFullLastSoftRecovery = {};
-@@ -1548,6 +1559,30 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1549,6 +1560,30 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
    m_realtimePostTransitionVideoDropSince = {};
    m_realtimePostTransitionVideoDropLogged = false;
  
@@ -57,7 +58,7 @@ index e89adfdd7c93fff50edf128da3e6519a780b64d7..16278f46f9d898ac97ffdcc378e6138f
    // Keep the aggressive post-transition read window only for in-place realtime
    // stream switches after playback has already started. The forced STREAMRESET
    // used while opening a new inputstream is part of normal channel startup;
-@@ -1918,6 +1953,14 @@ void CVideoPlayer::Prepare()
+@@ -1935,6 +1970,14 @@ void CVideoPlayer::Prepare()
    m_realtimeStartupAudioStallGraceUntil = {};
    m_realtimeStartupAudioStallGraceLogged = false;
    m_realtimeExpectVideoStream = false;
@@ -72,7 +73,7 @@ index e89adfdd7c93fff50edf128da3e6519a780b64d7..16278f46f9d898ac97ffdcc378e6138f
    m_realtimeNoStreamsSince = {};
    m_realtimeStreamTransitionReadUntil = {};
    m_realtimeStreamResetPending = false;
-@@ -2891,6 +2934,64 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -2912,6 +2955,64 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
  {
    CheckStreamChanges(m_CurrentAudio, pStream);
  
@@ -137,7 +138,7 @@ index e89adfdd7c93fff50edf128da3e6519a780b64d7..16278f46f9d898ac97ffdcc378e6138f
    bool checkcont = CheckContinuity(m_CurrentAudio, pPacket);
    UpdateTimestamps(m_CurrentAudio, pPacket);
  
-@@ -2933,6 +3034,22 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -2954,6 +3055,22 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
    {
      checkcont = CheckContinuity(m_CurrentVideo, pPacket);
      UpdateTimestamps(m_CurrentVideo, pPacket);
@@ -160,7 +161,7 @@ index e89adfdd7c93fff50edf128da3e6519a780b64d7..16278f46f9d898ac97ffdcc378e6138f
    }
    if (checkcont && (m_CurrentVideo.avsync == CCurrentStream::AV_SYNC_CHECK))
      m_CurrentVideo.avsync = CCurrentStream::AV_SYNC_NONE;
-@@ -3442,10 +3559,14 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3480,10 +3597,14 @@ void CVideoPlayer::HandlePlaySpeed()
                audioStalled &&
                !videoStalled;
  
@@ -175,7 +176,7 @@ index e89adfdd7c93fff50edf128da3e6519a780b64d7..16278f46f9d898ac97ffdcc378e6138f
                (!audioStalled || startupAudioStallRelease);
  
            if (releaseBuffering)
-@@ -3522,8 +3643,12 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3560,8 +3681,12 @@ void CVideoPlayer::HandlePlaySpeed()
              const bool stalledWithBufferedQueues =
                  realtimeQueuesBuffered && (audioStalled || videoStalled);
  
@@ -189,10 +190,10 @@ index e89adfdd7c93fff50edf128da3e6519a780b64d7..16278f46f9d898ac97ffdcc378e6138f
                  (stalledWithBufferedQueues && emergencyResetPassed);
  
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
-index 843d54f9c2ab0c8bb44fb5cbef7dc93a529fc5a1..d715d6b86445d2e3e8a6019fa60f26093f1e62f7 100644
+index 259335d..22e6456 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
-@@ -731,6 +731,13 @@ protected:
+@@ -739,6 +739,13 @@ protected:
    bool m_realtimeStartupBufferingAllowed{true};
    bool m_realtimeExpectVideoStream{false};
    bool m_realtimeForceVideoCodecReopen{false};

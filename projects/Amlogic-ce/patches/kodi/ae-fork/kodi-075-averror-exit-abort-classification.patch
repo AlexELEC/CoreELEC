@@ -1,11 +1,12 @@
-From ea306c828fc64affb147074e25c24de05eb08223 Mon Sep 17 00:00:00 2001
+From c5e65d0c2df1e7a7e49361e3295d9889fc720491 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
-Date: Mon, 7 Dec 2026 13:37:11 +0000
-Subject: [PATCH 40/41] kodi-075-averror-exit-abort-classification
+Date: Thu, 31 Dec 2026 14:32:41 +0000
+Subject: [PATCH 40/41] kodi-075-averror-exit-abort-classification.patch
 
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
 
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
-index 2a7776d6f6a3bb6bea47b09d6012e5672b04534e..5ea0a878c603f1478aed8677170a9735cd86b355 100644
+index 2a7776d..5ea0a87 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
 @@ -252,6 +252,13 @@ public:
@@ -23,7 +24,7 @@ index 2a7776d6f6a3bb6bea47b09d6012e5672b04534e..5ea0a878c603f1478aed8677170a9735
     * Flush the demuxer, if any data is kept in buffers, this should be freed now
     */
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
-index 8000b1e7337f5edc51090ce4cf6c4152f125578f..90576974ab9eb1609e145fc38b4df8c4c002a60f 100644
+index 8000b1e..9057697 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
 @@ -236,7 +236,7 @@ CDVDDemuxFFmpeg::~CDVDDemuxFFmpeg()
@@ -65,7 +66,7 @@ index 8000b1e7337f5edc51090ce4cf6c4152f125578f..90576974ab9eb1609e145fc38b4df8c4
        {
          // timeout, probably no real error, return empty packet
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
-index 6af582221641522119e0977edc0f398663e20b74..f8096fc6813139a94d3215e5eae26ed21f156d1b 100644
+index 6af5822..f8096fc 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
 @@ -13,6 +13,7 @@
@@ -93,10 +94,10 @@ index 6af582221641522119e0977edc0f398663e20b74..f8096fc6813139a94d3215e5eae26ed2
    // Due to limitations of ffmpeg, we only can detect a program change
    // with a packet. This struct saves the packet for the next read and
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index 0596c649b4311594dfb93d4c50fb685df634ca53..107c644b2e12b3b21b154d6ec6b886b2707603f9 100644
+index 8f21d06..7126554 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1481,7 +1481,7 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1482,7 +1482,7 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
  
    if (resetDemuxer)
    {

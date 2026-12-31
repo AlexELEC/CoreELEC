@@ -1,14 +1,15 @@
-From 50c1e315b1369fdcc85510d3bed20940e6e21c22 Mon Sep 17 00:00:00 2001
+From d30beb4f3dddd8f36ee02a9e1c350300c9f9bf3e Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
-Date: Mon, 7 Dec 2026 13:37:08 +0000
-Subject: [PATCH 20/41] kodi-050-realtime-hevc-extradata-bind-stream
+Date: Thu, 31 Dec 2026 14:32:39 +0000
+Subject: [PATCH 20/41] kodi-050-realtime-hevc-extradata-bind-stream.patch
 
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
 
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index 3b717fa1971502ae3d901741381876894d836b06..1b4abb6af6f313d8b9ae3756d41be55a46bf59fd 100644
+index 6264c36..60c2088 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1336,10 +1336,19 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1337,10 +1337,19 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
    // from inputstream add-ons. Resetting it recreates the parser and discards
    // both already extracted extradata and any partial parser state. Keep it
    // alive until the pending HEVC stream can be opened.
@@ -30,7 +31,7 @@ index 3b717fa1971502ae3d901741381876894d836b06..1b4abb6af6f313d8b9ae3756d41be55a
      resetDemuxer = false;
    }
  
-@@ -1971,6 +1980,12 @@ void CVideoPlayer::Prepare()
+@@ -1988,6 +1997,12 @@ void CVideoPlayer::Prepare()
    m_realtimeExpectVideoStream = false;
    m_realtimeForceVideoCodecReopen = false;
    m_realtimeHevcExtradataPending = false;
@@ -43,7 +44,7 @@ index 3b717fa1971502ae3d901741381876894d836b06..1b4abb6af6f313d8b9ae3756d41be55a
    m_realtimeHevcPostResetGate = false;
    m_realtimeHevcPostResetVideoSeen = false;
    m_realtimeHevcPostResetAudioReady = false;
-@@ -6121,6 +6136,12 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
+@@ -6224,6 +6239,12 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
                  "VideoPlayer: realtime HEVC extradata recovery succeeded ({} bytes)",
                  hint.extradata.GetSize());
        m_realtimeHevcExtradataPending = false;
@@ -56,7 +57,7 @@ index 3b717fa1971502ae3d901741381876894d836b06..1b4abb6af6f313d8b9ae3756d41be55a
      }
  
      if (current.type == StreamType::SUBTITLE)
-@@ -6175,6 +6196,12 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
+@@ -6278,6 +6299,12 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
                    "VideoPlayer: realtime HEVC opening deferred; preserve client parser until raw extradata is extracted");
        }
        m_realtimeHevcExtradataPending = true;
@@ -70,10 +71,10 @@ index 3b717fa1971502ae3d901741381876894d836b06..1b4abb6af6f313d8b9ae3756d41be55a
                  "VideoPlayer: realtime HEVC stream has no extradata yet, keep stream enabled for retry");
      }
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
-index 2b37b34abbf8b69bf271950df5eebdf32555df40..a1377fe0ec41af9cae874a464a043a9e6494bfc7 100644
+index 9a15193..941cdaf 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
-@@ -734,6 +734,12 @@ protected:
+@@ -742,6 +742,12 @@ protected:
    // CDVDDemuxClient owns the parser which extracts HEVC VPS/SPS/PPS from raw
    // inputstream packets. Do not recreate that demuxer while this is true.
    bool m_realtimeHevcExtradataPending{false};

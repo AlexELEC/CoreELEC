@@ -1,11 +1,13 @@
-From 10cdd0f9ea34348e48cbd233377a6b898a8f7449 Mon Sep 17 00:00:00 2001
+From abf5e595ed6d96392dc1d44d165555928ab017b9 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
-Date: Mon, 7 Dec 2026 13:37:10 +0000
-Subject: [PATCH 35/41] kodi-065-ActiveAE-protect-settings-callback-lifetime
+Date: Thu, 31 Dec 2026 14:32:40 +0000
+Subject: [PATCH 35/41] 
+ kodi-065-ActiveAE-protect-settings-callback-lifetime.patch
 
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
 
 diff --git a/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESettings.cpp b/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESettings.cpp
-index 7990fe4ce59cfcf63993f38b6e9512600b95c2f4..0393fa96c744bed7318ffacb076a883b84749ce9 100644
+index 7990fe4..0393fa9 100644
 --- a/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESettings.cpp
 +++ b/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESettings.cpp
 @@ -26,13 +26,17 @@ namespace ActiveAE
@@ -150,7 +152,7 @@ index 7990fe4ce59cfcf63993f38b6e9512600b95c2f4..0393fa96c744bed7318ffacb076a883b
      list.emplace_back("Error - no devices found", "error");
    else
 diff --git a/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESettings.h b/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESettings.h
-index cc3c82217989732d7cce07ee9583e8aab13c52be..32bad57a24e45f201ac53978bc600da9e574cdd6 100644
+index cc3c822..32bad57 100644
 --- a/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESettings.h
 +++ b/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESettings.h
 @@ -13,6 +13,7 @@

@@ -1,11 +1,12 @@
-From c1e5ca683cce5daf7c07d6c8adc7a716ce6c972b Mon Sep 17 00:00:00 2001
+From 16bf4a3ee78e7ce09dbe3aa05da4623da9495671 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
-Date: Mon, 7 Dec 2026 13:37:03 +0000
-Subject: [PATCH 01/41] kodi-002-default-kodi-settings-to-expert-level
+Date: Thu, 31 Dec 2026 14:32:37 +0000
+Subject: [PATCH 01/41] kodi-002-default-kodi-settings-to-expert-level.patch
 
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
 
 diff --git a/xbmc/view/ViewStateSettings.cpp b/xbmc/view/ViewStateSettings.cpp
-index 00971ca50639e25f7115b4fad0413e1419303dd1..52bed1a06efda7f5bd6c34c0fe483933eaaa54fd 100644
+index 00971ca..52bed1a 100644
 --- a/xbmc/view/ViewStateSettings.cpp
 +++ b/xbmc/view/ViewStateSettings.cpp
 @@ -119,11 +119,13 @@ bool CViewStateSettings::Load(const TiXmlNode *settings)

@@ -1,12 +1,13 @@
-From 0c1ce49ca95f40940c03e48ae873fd73097b9d0f Mon Sep 17 00:00:00 2001
+From 5c50afcb236a4b8653f2cd2dd588d83e45cba65a Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
-Date: Mon, 7 Dec 2026 13:37:08 +0000
+Date: Thu, 31 Dec 2026 14:32:39 +0000
 Subject: [PATCH 24/41] 
- kodi-054-demuxclient-defer-streamreset-until-video-ready
+ kodi-054-demuxclient-defer-streamreset-until-video-ready.patch
 
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
 
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
-index 049d0b015a09d72987d4fec3e2115d2bbe99a1e4..38e2c10e4785d33699dc7c9f5bdb80975594d99f 100644
+index 049d0b0..38e2c10 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
 @@ -263,6 +263,15 @@ public:
@@ -26,7 +27,7 @@ index 049d0b015a09d72987d4fec3e2115d2bbe99a1e4..38e2c10e4785d33699dc7c9f5bdb8097
     * True when the last read found the end of the stream, not an error
     */
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
-index d438a04e976d96c273e093d686a9d1ca68bb78dd..1e0fa03442882768ef0eaecfc95fa95444dd1658 100644
+index d438a04..1e0fa03 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.cpp
 @@ -84,6 +84,10 @@ CDVDDemuxClient::~CDVDDemuxClient()
@@ -350,7 +351,7 @@ index d438a04e976d96c273e093d686a9d1ca68bb78dd..1e0fa03442882768ef0eaecfc95fa954
      if (m_dtsAtDisplayTime != DVD_NOPTS_VALUE && m_packet->dts != DVD_NOPTS_VALUE)
      {
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.h
-index 6549e0f8b7a56b0e7f70e020ab616b5babd2052f..75d9ee7da56019cf78b98697159739846709f020 100644
+index 6549e0f..75d9ee7 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.h
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxClient.h
 @@ -11,6 +11,8 @@
@@ -399,10 +400,10 @@ index 6549e0f8b7a56b0e7f70e020ab616b5babd2052f..75d9ee7da56019cf78b9869715973984
  private:
    static inline bool CodecHasExtraData(AVCodecID id);
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c..f379fe6a89d844551e35efe70f3e4d915e44ab12 100644
+index cf6a532..36da01f 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1678,6 +1678,9 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1679,6 +1679,9 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
      m_realtimePostTransitionVideoDropLogged = false;
    }
  
@@ -412,7 +413,7 @@ index aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c..f379fe6a89d844551e35efe70f3e4d91
    bad_packet_count = 0;
    CLog::Log(LOGINFO,
              "VideoPlayer: [STREAM RESET] done! Demux A/V streams: {}/{} | Current A/V IDs: {}/{}",
-@@ -2409,6 +2412,8 @@ void CVideoPlayer::Process()
+@@ -2426,6 +2429,8 @@ void CVideoPlayer::Process()
      const bool videoQueueFull = !m_VideoPlayerVideo->AcceptsData() && m_CurrentVideo.id >= 0 &&
                                  !m_CurrentVideo.replaying;
      const bool realtime = IsRealtimePVRStream(m_pInputStream, m_item);
@@ -421,7 +422,7 @@ index aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c..f379fe6a89d844551e35efe70f3e4d91
      const auto now = std::chrono::steady_clock::now();
      if (m_pendingOpenFile &&
          m_realtimeStreamTransitionReadUntil != std::chrono::steady_clock::time_point{})
-@@ -2435,7 +2440,7 @@ void CVideoPlayer::Process()
+@@ -2452,7 +2457,7 @@ void CVideoPlayer::Process()
          realtime && !m_pendingOpenFile &&
          m_realtimeStreamTransitionReadUntil != std::chrono::steady_clock::time_point{};
      const bool realtimeLiveTransition =
@@ -430,7 +431,7 @@ index aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c..f379fe6a89d844551e35efe70f3e4d91
                       (m_caching == CACHESTATE_FULL && m_State.streamsReady) ||
                       realtimeTransitionRead);
      const bool realtimeQueuesFull =
-@@ -2460,6 +2465,8 @@ void CVideoPlayer::Process()
+@@ -2477,6 +2482,8 @@ void CVideoPlayer::Process()
        const bool videoQueueFull = !m_VideoPlayerVideo->AcceptsData() && m_CurrentVideo.id >= 0 &&
                                    !m_CurrentVideo.replaying;
        const bool realtime = IsRealtimePVRStream(m_pInputStream, m_item);
@@ -439,7 +440,7 @@ index aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c..f379fe6a89d844551e35efe70f3e4d91
        const auto now = std::chrono::steady_clock::now();
        const bool realtimeBuffering = realtime && m_caching == CACHESTATE_FULL && m_State.streamsReady;
        const bool realtimeTransitionRead =
-@@ -2467,7 +2474,7 @@ void CVideoPlayer::Process()
+@@ -2484,7 +2491,7 @@ void CVideoPlayer::Process()
            m_realtimeStreamTransitionReadUntil != std::chrono::steady_clock::time_point{} &&
            now < m_realtimeStreamTransitionReadUntil;
        const bool realtimeLiveTransition =
@@ -448,7 +449,7 @@ index aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c..f379fe6a89d844551e35efe70f3e4d91
                         (m_caching == CACHESTATE_FULL && m_State.streamsReady) ||
                         realtimeTransitionRead);
        const bool realtimeQueuesFull =
-@@ -3410,7 +3417,11 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3447,7 +3454,11 @@ void CVideoPlayer::HandlePlaySpeed()
  
    const bool realtime = m_pInputStream && m_pInputStream->IsRealtime();
    const bool realtimePVR = IsRealtimePVRStream(m_pInputStream, m_item);
@@ -461,7 +462,7 @@ index aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c..f379fe6a89d844551e35efe70f3e4d91
    const bool noActiveStreams = (m_CurrentAudio.id < 0 && m_CurrentVideo.id < 0);
    if (!noActiveStreams)
      m_realtimeNoStreamsSince = {};
-@@ -3430,7 +3441,8 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3467,7 +3478,8 @@ void CVideoPlayer::HandlePlaySpeed()
        (m_CurrentAudio.id < 0 || audioLevel >= realtimeAudioReadyLevel);
    const bool videoReady =
        (m_CurrentVideo.id < 0 || videoLevel >= realtimeVideoReadyLevel);
@@ -471,7 +472,7 @@ index aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c..f379fe6a89d844551e35efe70f3e4d91
    const bool audioBuffered =
        (m_CurrentAudio.id < 0 || audioLevel >= realtimeAudioBufferedLevel);
    const bool videoBuffered =
-@@ -3442,7 +3454,8 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3479,7 +3491,8 @@ void CVideoPlayer::HandlePlaySpeed()
    const bool videoCritical =
        (m_CurrentVideo.id >= 0 && m_CurrentVideo.inited && videoLevel >= 0 &&
         videoLevel <= realtimeVideoCriticalLevel);
@@ -481,7 +482,7 @@ index aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c..f379fe6a89d844551e35efe70f3e4d91
  
    // sync streams to clock
    if ((m_CurrentVideo.syncState == IDVDStreamPlayer::SYNC_WAITSYNC) ||
-@@ -3465,7 +3478,8 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3502,7 +3515,8 @@ void CVideoPlayer::HandlePlaySpeed()
      // current realtime source. In particular, a catchup stream may have a
      // non-zero archive PTS offset. Do not resync one player to a stale/zero
      // m_clock.GetClock(); wait for the common start-time calculation below.
@@ -491,7 +492,7 @@ index aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c..f379fe6a89d844551e35efe70f3e4d91
  
      const bool syncAudio = !deferRealtimeResync &&
                             m_CurrentAudio.syncState == IDVDStreamPlayer::SYNC_WAITSYNC &&
-@@ -3505,7 +3519,8 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3543,7 +3557,8 @@ void CVideoPlayer::HandlePlaySpeed()
            std::make_shared<CDVDMsgDouble>(CDVDMsg::GENERAL_RESYNC, m_clock.GetClock()), 1);
        m_seekStart = false;
      }
@@ -501,7 +502,7 @@ index aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c..f379fe6a89d844551e35efe70f3e4d91
      {
        // Preserve the realtime startup behavior: do not anchor the master clock to
        // zero while both stream start timestamps are still unknown. For non-realtime
-@@ -3642,7 +3657,7 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3680,7 +3695,7 @@ void CVideoPlayer::HandlePlaySpeed()
  
    if (m_caching == CACHESTATE_FULL)
    {
@@ -510,7 +511,7 @@ index aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c..f379fe6a89d844551e35efe70f3e4d91
      {
        // Keep realtime live playback in buffering while demuxer temporarily has
        // no active audio/video streams. Do not let the generic cache logic below
-@@ -3866,7 +3881,7 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3904,7 +3919,7 @@ void CVideoPlayer::HandlePlaySpeed()
      }
    }
  
@@ -519,7 +520,7 @@ index aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c..f379fe6a89d844551e35efe70f3e4d91
    {
      // if all enabled streams have been inited we are done
      if ((m_CurrentVideo.id >= 0 || m_CurrentAudio.id >= 0) &&
-@@ -3885,7 +3900,7 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3923,7 +3938,7 @@ void CVideoPlayer::HandlePlaySpeed()
      }
    }
  
@@ -528,7 +529,7 @@ index aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c..f379fe6a89d844551e35efe70f3e4d91
    {
      // if all enabled streams have started playing we are done
      if ((m_CurrentVideo.id < 0 || !m_VideoPlayerVideo->IsStalled()) &&
-@@ -3893,7 +3908,7 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3931,7 +3946,7 @@ void CVideoPlayer::HandlePlaySpeed()
        SetCaching(CACHESTATE_DONE);
    }
  
@@ -537,7 +538,7 @@ index aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c..f379fe6a89d844551e35efe70f3e4d91
    {
      if (m_playSpeed == DVD_PLAYSPEED_NORMAL && !tolerateStall)
      {
-@@ -3939,7 +3954,7 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3977,7 +3992,7 @@ void CVideoPlayer::HandlePlaySpeed()
        }
  
        const bool realtimePostTransitionVideoGrace =
@@ -546,7 +547,7 @@ index aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c..f379fe6a89d844551e35efe70f3e4d91
            m_realtimePostTransitionVideoGraceUntil != std::chrono::steady_clock::time_point{} &&
            (now < m_realtimePostTransitionVideoGraceUntil ||
             m_realtimePostTransitionVideoDropSince != std::chrono::steady_clock::time_point{});
-@@ -4022,9 +4037,10 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -4060,9 +4075,10 @@ void CVideoPlayer::HandlePlaySpeed()
        }
  
        // take action if audio or video stream is stalled

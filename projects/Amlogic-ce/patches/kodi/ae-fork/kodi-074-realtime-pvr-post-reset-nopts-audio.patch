@@ -1,14 +1,15 @@
-From 8a4d74b534d22169d112d94c6671cdf3e9cbfdbd Mon Sep 17 00:00:00 2001
+From 27688d98b0d1075ce3114199789434478057d199 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
-Date: Mon, 7 Dec 2026 13:37:10 +0000
-Subject: [PATCH 39/41] kodi-074-realtime-pvr-post-reset-nopts-audio
+Date: Thu, 31 Dec 2026 14:32:41 +0000
+Subject: [PATCH 39/41] kodi-074-realtime-pvr-post-reset-nopts-audio.patch
 
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
 
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index 0f6652f33635b0c21ac2137b841dcb302c8882fc..0596c649b4311594dfb93d4c50fb685df634ca53 100644
+index 50e7afb..8f21d06 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -3188,22 +3188,23 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3209,22 +3209,23 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
    const bool realtimeVideoPostResetCodec =
        m_CurrentVideo.hint.codec == AV_CODEC_ID_H264 ||
        (m_realtimeExpectVideoStream && m_CurrentVideo.hint.codec == AV_CODEC_ID_HEVC);
@@ -40,7 +41,7 @@ index 0f6652f33635b0c21ac2137b841dcb302c8882fc..0596c649b4311594dfb93d4c50fb685d
      const auto now = std::chrono::steady_clock::now();
      auto logDrop = [&](const char* reason)
      {
-@@ -3222,13 +3223,8 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3243,13 +3244,8 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
        }
      };
  
@@ -56,7 +57,7 @@ index 0f6652f33635b0c21ac2137b841dcb302c8882fc..0596c649b4311594dfb93d4c50fb685d
      if (m_realtimeVideoPostResetGate && !m_realtimeVideoPostResetVideoSeen)
      {
        logDrop("waiting for first valid video timestamp");
-@@ -3238,9 +3234,15 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3259,9 +3255,15 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
  
      if (m_realtimeVideoPostResetGate && !m_realtimeVideoPostResetAudioReady)
      {
@@ -75,7 +76,7 @@ index 0f6652f33635b0c21ac2137b841dcb302c8882fc..0596c649b4311594dfb93d4c50fb685d
        if (!m_realtimeVideoPostResetVideoSeen ||
            !IsValidRealtimeTimestamp(m_realtimeVideoPostResetVideoDts))
        {
-@@ -3263,6 +3265,8 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3284,6 +3286,8 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
        m_realtimeVideoPostResetGate = false;
      }
  
@@ -84,7 +85,7 @@ index 0f6652f33635b0c21ac2137b841dcb302c8882fc..0596c649b4311594dfb93d4c50fb685d
      if (m_realtimeVideoPostResetAudioCorrectionValid)
        UpdateCorrection(pPacket, m_realtimeVideoPostResetAudioCorrection);
    }
-@@ -3309,9 +3313,12 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
+@@ -3330,9 +3334,12 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
            ? IsRealtimePVRStream(m_pInputStream, m_item)
            : m_pInputStream && m_pInputStream->IsRealtime() && m_realtimeExpectVideoStream &&
                  m_CurrentVideo.hint.codec == AV_CODEC_ID_HEVC;

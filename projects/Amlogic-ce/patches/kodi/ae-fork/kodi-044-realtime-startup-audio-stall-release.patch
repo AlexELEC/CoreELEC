@@ -1,14 +1,15 @@
-From c6ca1fcd27fc4c129e577d7721c7f2503cb237c1 Mon Sep 17 00:00:00 2001
+From 275b89270ea739b073a18f904254ce40f3c8186a Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
-Date: Mon, 7 Dec 2026 13:37:06 +0000
-Subject: [PATCH 14/41] kodi-044-realtime-startup-audio-stall-release
+Date: Thu, 31 Dec 2026 14:32:38 +0000
+Subject: [PATCH 14/41] kodi-044-realtime-startup-audio-stall-release.patch
 
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
 
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index f1129ce77a2883ef37ea5ecfb7839a25ff96e69f..15d50b73a7575e2f3b70077401d78c42791db63e 100644
+index 5d87afb..8d7d2fd 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1328,6 +1328,10 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1329,6 +1329,10 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
    m_realtimeQueuesFullSleepSince = {};
    m_realtimeQueuesFullLastSoftRecovery = {};
    m_realtimeQueuesFullSoftRecoveries = 0;
@@ -19,7 +20,7 @@ index f1129ce77a2883ef37ea5ecfb7839a25ff96e69f..15d50b73a7575e2f3b70077401d78c42
  
    auto markPending = [&](bool restartTimer)
    {
-@@ -1425,6 +1429,9 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1426,6 +1430,9 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
      m_realtimePostTransitionVideoGraceUntil = {};
      m_realtimePostTransitionVideoDropSince = {};
      m_realtimePostTransitionVideoDropLogged = false;
@@ -29,7 +30,7 @@ index f1129ce77a2883ef37ea5ecfb7839a25ff96e69f..15d50b73a7575e2f3b70077401d78c42
  
      CLog::Log(LOGINFO,
                "VideoPlayer: realtime stream reset will restart A/V sync as fresh playback");
-@@ -1791,6 +1798,9 @@ void CVideoPlayer::Prepare()
+@@ -1808,6 +1815,9 @@ void CVideoPlayer::Prepare()
    m_realtimePostTransitionVideoGraceUntil = {};
    m_realtimePostTransitionVideoDropSince = {};
    m_realtimePostTransitionVideoDropLogged = false;
@@ -39,7 +40,7 @@ index f1129ce77a2883ef37ea5ecfb7839a25ff96e69f..15d50b73a7575e2f3b70077401d78c42
    m_realtimeNoStreamsSince = {};
    m_realtimeStreamTransitionReadUntil = {};
    m_realtimeStreamResetPending = false;
-@@ -3037,6 +3047,7 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3074,6 +3084,7 @@ void CVideoPlayer::HandlePlaySpeed()
    constexpr auto realtimeBufferEmergencyResetTime = 10000ms;
    constexpr auto realtimePostTransitionReadTime = 20s;
    constexpr auto realtimePostTransitionVideoGraceTime = 3s;
@@ -47,7 +48,7 @@ index f1129ce77a2883ef37ea5ecfb7839a25ff96e69f..15d50b73a7575e2f3b70077401d78c42
  
  
    const bool realtime = m_pInputStream && m_pInputStream->IsRealtime();
-@@ -3302,18 +3313,45 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3340,18 +3351,45 @@ void CVideoPlayer::HandlePlaySpeed()
            const bool emergencyResetPassed =
                now - m_realtimeBufferReadySince >= realtimeBufferEmergencyResetTime;
  
@@ -95,7 +96,7 @@ index f1129ce77a2883ef37ea5ecfb7839a25ff96e69f..15d50b73a7575e2f3b70077401d78c42
              m_realtimeBufferReadySince = {};
              m_realtimeBufferMaxHoldLogged = false;
              m_realtimeAudioStallHoldLogged = false;
-@@ -3485,6 +3523,38 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3523,6 +3561,38 @@ void CVideoPlayer::HandlePlaySpeed()
      if (m_playSpeed == DVD_PLAYSPEED_NORMAL && !tolerateStall)
      {
        const auto now = std::chrono::steady_clock::now();
@@ -134,7 +135,7 @@ index f1129ce77a2883ef37ea5ecfb7839a25ff96e69f..15d50b73a7575e2f3b70077401d78c42
        if (m_realtimePostTransitionVideoGraceUntil != std::chrono::steady_clock::time_point{} &&
            now >= m_realtimePostTransitionVideoGraceUntil &&
            m_realtimePostTransitionVideoDropSince == std::chrono::steady_clock::time_point{})
-@@ -3547,7 +3617,7 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3585,7 +3655,7 @@ void CVideoPlayer::HandlePlaySpeed()
        }
  
        if (realtimePlaybackStarted && !noActiveStreams &&
@@ -143,7 +144,7 @@ index f1129ce77a2883ef37ea5ecfb7839a25ff96e69f..15d50b73a7575e2f3b70077401d78c42
        {
          if (audioLevel == 0 && videoLevel == 0 && !audioStalled && videoStalled)
          {
-@@ -3570,15 +3640,21 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3608,15 +3678,21 @@ void CVideoPlayer::HandlePlaySpeed()
          return;
        }
  
@@ -168,10 +169,10 @@ index f1129ce77a2883ef37ea5ecfb7839a25ff96e69f..15d50b73a7575e2f3b70077401d78c42
                 m_processInfo->GetLevelVQ() == 0))
            {
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
-index 16ce832e391171f09b4709b86ae185b8ef3b7735..c68108956960c6647af8cfa605407f605e997e00 100644
+index 8c58ef0..a39c975 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
-@@ -728,6 +728,9 @@ protected:
+@@ -736,6 +736,9 @@ protected:
    std::chrono::steady_clock::time_point m_realtimePostTransitionVideoGraceUntil{};
    std::chrono::steady_clock::time_point m_realtimePostTransitionVideoDropSince{};
    bool m_realtimePostTransitionVideoDropLogged{false};

@@ -1,11 +1,12 @@
-From cbf0966fc5d688460d38bf0449011fda3ec84735 Mon Sep 17 00:00:00 2001
+From a54ce729814489240b077d5bafae634ed750b46f Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
-Date: Mon, 7 Dec 2026 13:37:10 +0000
-Subject: [PATCH 36/41] kodi-071-realtime-mpegts-topology-interrupt
+Date: Thu, 31 Dec 2026 14:32:40 +0000
+Subject: [PATCH 36/41] kodi-071-realtime-mpegts-topology-interrupt.patch
 
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
 
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
-index 7115ccc024e3d65c58a19eba8b3273bd94bfbd23..8000b1e7337f5edc51090ce4cf6c4152f125578f 100644
+index 7115ccc..8000b1e 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
 @@ -153,9 +153,15 @@ CDemuxParserFFmpeg::~CDemuxParserFFmpeg()
@@ -235,7 +236,7 @@ index 7115ccc024e3d65c58a19eba8b3273bd94bfbd23..8000b1e7337f5edc51090ce4cf6c4152
  {
    // The built-in demuxer can also be reopened before a PVR MPEG-TS
 diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
-index 2cd34407e22d44033cddcb86ece173fb08368583..6af582221641522119e0977edc0f398663e20b74 100644
+index 2cd3440..6af5822 100644
 --- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
 +++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
 @@ -13,6 +13,7 @@

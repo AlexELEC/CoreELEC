@@ -1,11 +1,12 @@
-From a41d0cd01bcf8aa2fd69dd6f35833a5486a94fe1 Mon Sep 17 00:00:00 2001
+From a7af5f412b082ac9973ceed9d51a5d8ef590904f Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
-Date: Mon, 7 Dec 2026 13:37:10 +0000
-Subject: [PATCH 34/41] kodi-064-add_locking_mechanism_to_getInfoLabel
+Date: Thu, 31 Dec 2026 14:32:40 +0000
+Subject: [PATCH 34/41] kodi-064-add_locking_mechanism_to_getInfoLabel.patch
 
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
 
 diff --git a/xbmc/interfaces/legacy/ModuleXbmc.cpp b/xbmc/interfaces/legacy/ModuleXbmc.cpp
-index 0ffb3b347d16d9020fabb94a4913e932bb47b04d..2be501e4b632c330936c16f97974c16abc9c1723 100644
+index 0ffb3b3..2be501e 100644
 --- a/xbmc/interfaces/legacy/ModuleXbmc.cpp
 +++ b/xbmc/interfaces/legacy/ModuleXbmc.cpp
 @@ -274,6 +274,8 @@ namespace XBMCAddon

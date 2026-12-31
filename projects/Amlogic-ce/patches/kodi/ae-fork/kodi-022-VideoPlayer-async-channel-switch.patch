@@ -1,14 +1,15 @@
-From 1379b7eaaee19a580c8b0bbc55673b3838c41c9f Mon Sep 17 00:00:00 2001
+From 226eda11fa5f4ffd3c1b312d8053b068729b4103 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
-Date: Mon, 7 Dec 2026 13:37:05 +0000
-Subject: [PATCH 08/41] kodi-022-VideoPlayer-async-channel-switch
+Date: Thu, 31 Dec 2026 14:32:37 +0000
+Subject: [PATCH 08/41] kodi-022-VideoPlayer-async-channel-switch.patch
 
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
 
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index a7703faedc65b8200d54f79f103ac4b52913a908..90b071de271347470c9fa001990b9b3ef559fbe8 100644
+index 18846b4..d7b877a 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -838,10 +838,25 @@ CVideoPlayer::~CVideoPlayer()
+@@ -839,10 +839,25 @@ CVideoPlayer::~CVideoPlayer()
  
  bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options)
  {
@@ -36,7 +37,7 @@ index a7703faedc65b8200d54f79f103ac4b52913a908..90b071de271347470c9fa001990b9b3e
      CDVDMsgOpenFile::FileParams params;
      params.m_item = file;
      params.m_options = options;
-@@ -851,6 +866,8 @@ bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options
+@@ -852,6 +867,8 @@ bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options
      return true;
    }
  
@@ -45,7 +46,7 @@ index a7703faedc65b8200d54f79f103ac4b52913a908..90b071de271347470c9fa001990b9b3e
    m_item = file;
    m_playerOptions = options;
  
-@@ -1670,6 +1687,9 @@ void CVideoPlayer::Prepare()
+@@ -1687,6 +1704,9 @@ void CVideoPlayer::Prepare()
  
    if (!OpenInputStream())
    {
@@ -55,7 +56,7 @@ index a7703faedc65b8200d54f79f103ac4b52913a908..90b071de271347470c9fa001990b9b3e
      m_bAbortRequest = true;
      m_error = true;
      return;
-@@ -1696,6 +1716,9 @@ void CVideoPlayer::Prepare()
+@@ -1713,6 +1733,9 @@ void CVideoPlayer::Prepare()
  
    if (!OpenDemuxStream())
    {
@@ -65,7 +66,7 @@ index a7703faedc65b8200d54f79f103ac4b52913a908..90b071de271347470c9fa001990b9b3e
      m_bAbortRequest = true;
      m_error = true;
      return;
-@@ -1877,6 +1900,9 @@ void CVideoPlayer::Process()
+@@ -1894,6 +1917,9 @@ void CVideoPlayer::Process()
      {
        if (OpenInputStream() == false)
        {
@@ -75,7 +76,7 @@ index a7703faedc65b8200d54f79f103ac4b52913a908..90b071de271347470c9fa001990b9b3e
          m_bAbortRequest = true;
          break;
        }
-@@ -1893,6 +1919,9 @@ void CVideoPlayer::Process()
+@@ -1910,6 +1936,9 @@ void CVideoPlayer::Process()
  
        if (OpenDemuxStream() == false)
        {
@@ -85,7 +86,7 @@ index a7703faedc65b8200d54f79f103ac4b52913a908..90b071de271347470c9fa001990b9b3e
          m_bAbortRequest = true;
          break;
        }
-@@ -2037,6 +2066,12 @@ void CVideoPlayer::Process()
+@@ -2055,6 +2084,12 @@ void CVideoPlayer::Process()
  
      if (!pPacket)
      {
@@ -95,10 +96,10 @@ index a7703faedc65b8200d54f79f103ac4b52913a908..90b071de271347470c9fa001990b9b3e
 +        continue;
 +      }
 +
-       // when paused, demuxer could be be returning empty
-       if (m_playSpeed == DVD_PLAYSPEED_PAUSE)
+       // when paused, the demuxer could be returning empty; closing a paused player drops its queue
+       if (m_playSpeed == DVD_PLAYSPEED_PAUSE || m_pausedDuringRead)
        {
-@@ -3524,6 +3559,8 @@ void CVideoPlayer::HandleMessages()
+@@ -3562,6 +3597,8 @@ void CVideoPlayer::HandleMessages()
      {
        CDVDMsgOpenFile& msg(*std::static_pointer_cast<CDVDMsgOpenFile>(pMsg));
  
@@ -108,10 +109,10 @@ index a7703faedc65b8200d54f79f103ac4b52913a908..90b071de271347470c9fa001990b9b3e
        CFileItem fileItem(m_item);
        UpdateFileItemStreamDetails(fileItem, UpdateStreamDetails::UPDATE_IF_FLAGGED);
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
-index 74c09946284492413834c90006f3e03cabb7d96c..a1c95ea4d9d92adc2b4f78516d44ceb0f4595917 100644
+index 206c27f..3ba085d 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
-@@ -590,6 +590,7 @@ protected:
+@@ -593,6 +593,7 @@ protected:
    bool m_bAbortRequest;
    bool m_error;
    bool m_bCloseRequest;

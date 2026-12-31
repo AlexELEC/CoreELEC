@@ -1,14 +1,15 @@
-From d58647dd38a35caff89035463d7039714e2c1cd7 Mon Sep 17 00:00:00 2001
+From dcbe9e79a227db76d4e4f92f984f14d86aa6c1ae Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
-Date: Mon, 7 Dec 2026 13:37:08 +0000
-Subject: [PATCH 23/41] kodi-053-realtime-streamreset-fresh-timeline
+Date: Thu, 31 Dec 2026 14:32:39 +0000
+Subject: [PATCH 23/41] kodi-053-realtime-streamreset-fresh-timeline.patch
 
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
 
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index b0e4691511c984b081500b56b226e9bf5fc3fdef..aa10dc2e7193ad0c3f4644ae3bf47600cf0e8d2c 100644
+index 0e6270c..cf6a532 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1559,6 +1559,34 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1560,6 +1560,34 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
      m_processInfo->ResetAudioCodecInfo();
    }
  
@@ -43,7 +44,7 @@ index b0e4691511c984b081500b56b226e9bf5fc3fdef..aa10dc2e7193ad0c3f4644ae3bf47600
    const bool openedDefaultStreams =
        OpenDefaultStreams(true, expectedRealtimeVideo, expectedRealtimeVideo);
  
-@@ -3433,10 +3461,18 @@ void CVideoPlayer::HandlePlaySpeed()
+@@ -3470,10 +3498,18 @@ void CVideoPlayer::HandlePlaySpeed()
                   (m_inputEnded && m_CurrentAudio.syncState == IDVDStreamPlayer::SYNC_STARTING &&
                    !m_VideoPlayerAudio->HasData());
  

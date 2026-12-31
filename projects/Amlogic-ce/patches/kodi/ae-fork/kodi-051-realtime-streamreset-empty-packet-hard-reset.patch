@@ -1,14 +1,16 @@
-From aa2ec875f80c956edcadf107a5b73a9ac160feee Mon Sep 17 00:00:00 2001
+From 742bfa823007c5265642fe39a2621f97898dab5f Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
-Date: Mon, 7 Dec 2026 13:37:08 +0000
-Subject: [PATCH 21/41] kodi-051-realtime-streamreset-empty-packet-hard-reset
+Date: Thu, 31 Dec 2026 14:32:39 +0000
+Subject: [PATCH 21/41] 
+ kodi-051-realtime-streamreset-empty-packet-hard-reset.patch
 
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
 
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index 1b4abb6af6f313d8b9ae3756d41be55a46bf59fd..0c265b05940dc0141712a55623f75230c948fe43 100644
+index 60c2088..3c76e9e 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1389,6 +1389,9 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1390,6 +1390,9 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
  
    auto markPending = [&](bool restartTimer)
    {
@@ -18,7 +20,7 @@ index 1b4abb6af6f313d8b9ae3756d41be55a46bf59fd..0c265b05940dc0141712a55623f75230
      if (!m_realtimeStreamResetPending ||
          m_realtimeStreamResetPendingSince == std::chrono::steady_clock::time_point{} ||
          restartTimer)
-@@ -1569,6 +1572,7 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1570,6 +1573,7 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
    }
  
    m_realtimeStreamResetPending = false;
@@ -26,7 +28,7 @@ index 1b4abb6af6f313d8b9ae3756d41be55a46bf59fd..0c265b05940dc0141712a55623f75230
    m_realtimeForceVideoCodecReopen = false;
    m_realtimeStreamResetLastTry = {};
    m_realtimeStreamResetPendingSince = {};
-@@ -1996,6 +2000,7 @@ void CVideoPlayer::Prepare()
+@@ -2013,6 +2017,7 @@ void CVideoPlayer::Prepare()
    m_realtimeNoStreamsSince = {};
    m_realtimeStreamTransitionReadUntil = {};
    m_realtimeStreamResetPending = false;
@@ -34,7 +36,7 @@ index 1b4abb6af6f313d8b9ae3756d41be55a46bf59fd..0c265b05940dc0141712a55623f75230
    m_realtimeStreamResetLastTry = {};
    m_realtimeStreamResetPendingSince = {};
    m_realtimeQueuesFullSleepSince = {};
-@@ -2576,11 +2581,13 @@ void CVideoPlayer::Process()
+@@ -2594,11 +2599,13 @@ void CVideoPlayer::Process()
        constexpr auto pendingResetDemuxerRetryTime = 5s;
        const auto now = std::chrono::steady_clock::now();
        const bool demuxerResetRetry =
@@ -48,7 +50,7 @@ index 1b4abb6af6f313d8b9ae3756d41be55a46bf59fd..0c265b05940dc0141712a55623f75230
          if (m_realtimeHevcExtradataPending)
            CLog::Log(LOGWARNING,
                      "VideoPlayer: [STREAM RESET] pending for too long, retry stream open while preserving HEVC parser");
-@@ -2597,6 +2604,35 @@ void CVideoPlayer::Process()
+@@ -2615,6 +2622,35 @@ void CVideoPlayer::Process()
        continue;
      }
  
@@ -85,10 +87,10 @@ index 1b4abb6af6f313d8b9ae3756d41be55a46bf59fd..0c265b05940dc0141712a55623f75230
      {
        const auto now = std::chrono::steady_clock::now();
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
-index a1377fe0ec41af9cae874a464a043a9e6494bfc7..ef2e638aa10b817fa59db69f10d7a97afda5b42f 100644
+index 941cdaf..bce9ff0 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
-@@ -716,6 +716,7 @@ protected:
+@@ -724,6 +724,7 @@ protected:
    std::chrono::steady_clock::time_point m_realtimeStreamTransitionReadUntil{};
    std::chrono::steady_clock::time_point m_realtimeStreamResetLastTry{};
    std::chrono::steady_clock::time_point m_realtimeStreamResetPendingSince{};

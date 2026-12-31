@@ -1,11 +1,12 @@
-From 638a7b40f6f6aba8b6f03e20e56ec41c07a27617 Mon Sep 17 00:00:00 2001
+From 1186cbf7992a198dfb4ef604b3c0ba5b726d1559 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
-Date: Mon, 7 Dec 2026 13:37:04 +0000
-Subject: [PATCH 04/41] kodi-006-settings_xml
+Date: Thu, 31 Dec 2026 14:32:37 +0000
+Subject: [PATCH 04/41] kodi-006-settings_xml.patch
 
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
 
 diff --git a/system/settings/settings.xml b/system/settings/settings.xml
-index 62710ba8bd8de432f7588e281be7467befce9a7a..c480e8bad2ded6d54afa0e533f0801e53b7f4e61 100755
+index 62710ba..c480e8b 100755
 --- a/system/settings/settings.xml
 +++ b/system/settings/settings.xml
 @@ -89,7 +89,7 @@

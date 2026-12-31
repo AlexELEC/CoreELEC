@@ -1,14 +1,15 @@
-From 2ed553556452c8f5e602326cc576b075582af3ff Mon Sep 17 00:00:00 2001
+From 338df46fb540c9a85ee14fcae43e5f100251d575 Mon Sep 17 00:00:00 2001
 From: Patch Adapter <patch-adapter@localhost>
-Date: Mon, 7 Dec 2026 13:37:07 +0000
-Subject: [PATCH 17/41] kodi-047-realtime-hevc-force-video-codec-reopen
+Date: Thu, 31 Dec 2026 14:32:38 +0000
+Subject: [PATCH 17/41] kodi-047-realtime-hevc-force-video-codec-reopen.patch
 
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
 
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-index 02179811223d75c79a864075a579dab6924d47b2..e89adfdd7c93fff50edf128da3e6519a780b64d7 100644
+index 49ffdf9..8cc6b31 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -1331,6 +1331,22 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1332,6 +1332,22 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
    const bool wasPending = m_realtimeStreamResetPending;
    const bool wasRealtimePlaybackStarted = realtime && m_State.streamsReady;
    const bool expectedRealtimeVideo = realtime && m_realtimeExpectVideoStream;
@@ -31,7 +32,7 @@ index 02179811223d75c79a864075a579dab6924d47b2..e89adfdd7c93fff50edf128da3e6519a
    m_realtimeStreamResetLastTry = now;
    m_realtimeQueuesFullSleepSince = {};
    m_realtimeQueuesFullLastSoftRecovery = {};
-@@ -1471,6 +1487,15 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1472,6 +1488,15 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
                "VideoPlayer: realtime stream reset will restart A/V sync as fresh playback");
    }
  
@@ -47,7 +48,7 @@ index 02179811223d75c79a864075a579dab6924d47b2..e89adfdd7c93fff50edf128da3e6519a
    if (expectedRealtimeVideo && m_CurrentAudio.id >= 0)
    {
      // The new video stream must be opened before audio is committed. Until then,
-@@ -1513,6 +1538,7 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
+@@ -1514,6 +1539,7 @@ bool CVideoPlayer::HandleStreamReset(bool resetDemuxer, bool retryPending)
    }
  
    m_realtimeStreamResetPending = false;
@@ -56,10 +57,10 @@ index 02179811223d75c79a864075a579dab6924d47b2..e89adfdd7c93fff50edf128da3e6519a
    m_realtimeStreamResetPendingSince = {};
    m_realtimeFailedStreamChangeLogged = false;
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
-index 979012ed04dfe4efbaa7b0506dc3cd9d7976655e..843d54f9c2ab0c8bb44fb5cbef7dc93a529fc5a1 100644
+index ea4af56..259335d 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.h
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
-@@ -730,6 +730,7 @@ protected:
+@@ -738,6 +738,7 @@ protected:
    bool m_realtimePostTransitionVideoDropLogged{false};
    bool m_realtimeStartupBufferingAllowed{true};
    bool m_realtimeExpectVideoStream{false};
