@@ -41,4 +41,7 @@ if [ "${MEDIACENTER}" = "kodi" ]; then
   if listcontains "${GRAPHIC_DRIVERS}" "(crocus|i915|iris)"; then
     PKG_DEPENDS_TARGET+=" intel-vaapi-driver media-driver"
   fi
+
+  # PVR TVLINK Client
+  PKG_DEPENDS_TARGET+=" pvr.tvlink inputstream.ffmpegdirect"
 fi

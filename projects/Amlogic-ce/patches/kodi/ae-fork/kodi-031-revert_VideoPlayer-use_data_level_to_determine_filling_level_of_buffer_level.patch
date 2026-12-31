@@ -1,0 +1,21 @@
+From 0b3323dc7b162e91177fae4b0e4aff1ba7f33e00 Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Thu, 31 Dec 2026 14:32:38 +0000
+Subject: [PATCH 10/41] 
+ kodi-031-revert_VideoPlayer-use_data_level_to_determine_filling_level_of_buffer_level.patch
+
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
+
+diff --git a/xbmc/cores/VideoPlayer/DVDMessageQueue.h b/xbmc/cores/VideoPlayer/DVDMessageQueue.h
+index 8ed8ad4..3e2bb8b 100644
+--- a/xbmc/cores/VideoPlayer/DVDMessageQueue.h
++++ b/xbmc/cores/VideoPlayer/DVDMessageQueue.h
+@@ -82,7 +82,7 @@ public:
+   void WaitForMessage(std::chrono::milliseconds timeout);
+ 
+   // non messagequeue related functions
+-  bool IsFull() const { return GetLevel(true) == 100; }
++  bool IsFull() const { return GetLevel() == 100; }
+ 
+   /*!
+    * \brief Get the current queue level.
