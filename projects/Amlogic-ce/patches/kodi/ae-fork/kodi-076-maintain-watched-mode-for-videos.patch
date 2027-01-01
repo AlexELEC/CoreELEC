@@ -1,0 +1,41 @@
+From 82130d4771944d93c0ec5bcbb3fdcb8a9e9bdf3d Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Thu, 31 Dec 2026 14:32:41 +0000
+Subject: [PATCH 41/41] kodi-076-maintain-watched-mode-for-videos.patch
+
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
+
+diff --git a/xbmc/settings/MediaSettings.cpp b/xbmc/settings/MediaSettings.cpp
+index 25fe6f5..324c6c5 100644
+--- a/xbmc/settings/MediaSettings.cpp
++++ b/xbmc/settings/MediaSettings.cpp
+@@ -159,6 +159,8 @@ bool CMediaSettings::Load(const TiXmlNode *settings)
+   if (pElement)
+   {
+     int tmp;
++    if (XMLUtils::GetInt(pElement, "watchmodevideos", tmp) && IsValidWatchedMode(tmp))
++      m_watchedModes["videos"] = WatchedMode{tmp};
+     if (XMLUtils::GetInt(pElement, "watchmodemovies", tmp) && IsValidWatchedMode(tmp))
+       m_watchedModes["movies"] = WatchedMode{tmp};
+     if (XMLUtils::GetInt(pElement, "watchmodetvshows", tmp) && IsValidWatchedMode(tmp))
+@@ -271,6 +273,8 @@ bool CMediaSettings::Save(TiXmlNode *settings) const
+       return false;
+   }
+ 
++  XMLUtils::SetInt(pNode, "watchmodevideos",
++                   static_cast<int>(m_watchedModes.find("videos")->second));
+   XMLUtils::SetInt(pNode, "watchmodemovies",
+                    static_cast<int>(m_watchedModes.find("movies")->second));
+   XMLUtils::SetInt(pNode, "watchmodetvshows",
+diff --git a/xbmc/settings/MediaSettings.h b/xbmc/settings/MediaSettings.h
+index 65f8f66..e0abbde 100644
+--- a/xbmc/settings/MediaSettings.h
++++ b/xbmc/settings/MediaSettings.h
+@@ -124,6 +124,7 @@ private:
+ 
+   using WatchedModes = std::map<std::string, WatchedMode, std::less<>>;
+   WatchedModes m_watchedModes{{"files", WatchedMode::ALL},
++                              {"videos", WatchedMode::ALL},
+                               {"movies", WatchedMode::ALL},
+                               {"tvshows", WatchedMode::ALL},
+                               {"musicvideos", WatchedMode::ALL},

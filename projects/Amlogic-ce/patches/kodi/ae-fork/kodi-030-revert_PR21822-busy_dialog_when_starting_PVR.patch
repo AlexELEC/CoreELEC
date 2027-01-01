@@ -1,0 +1,23 @@
+From 971dc637a6c7ed242ae546a9a328643b49cc4d99 Mon Sep 17 00:00:00 2001
+From: Patch Adapter <patch-adapter@localhost>
+Date: Thu, 31 Dec 2026 14:32:37 +0000
+Subject: [PATCH 09/41] 
+ kodi-030-revert_PR21822-busy_dialog_when_starting_PVR.patch
+
+Signed-off-by: Patch Adapter <patch-adapter@localhost>
+
+diff --git a/xbmc/application/ApplicationMessageHandling.cpp b/xbmc/application/ApplicationMessageHandling.cpp
+index c1cb22f..77cb08d 100644
+--- a/xbmc/application/ApplicationMessageHandling.cpp
++++ b/xbmc/application/ApplicationMessageHandling.cpp
+@@ -647,9 +647,7 @@ bool CApplicationMessageHandling::OnMessage(const CGUIMessage& message)
+                                                          m_app.CurrentFileItemPtr(), param);
+ 
+       // we don't want a busy dialog when switching channels
+-      const auto appPlayer = m_app.GetComponent<CApplicationPlayer>();
+-      if (!m_app.CurrentFileItem().IsLiveTV() ||
+-          (!appPlayer->IsPlayingVideo() && !appPlayer->IsPlayingAudio()))
++      if (!m_app.CurrentFileItem().IsLiveTV())
+         CGUIDialogBusy::WaitOnEvent(m_app.m_playerEvent);
+ 
+       return true;
